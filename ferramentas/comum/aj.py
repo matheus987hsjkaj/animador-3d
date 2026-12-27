@@ -25,7 +25,7 @@ def ache():
     if POSE in globals():return {**BASE,**globals()[POSE]}
     c,f=POSE.split(':');return {k:v.copy() for k,v in globals()[c](float(f)).items()}
 P0={k:np.atleast_1d(A(v,float)) for k,v in ache().items()}
-VAR=dict(kaiser=dict(wL=.03,ld=.10,wR=.03,bn=.12,hd=5,shr=3),feral=dict(aL=10,eL=10,aR=10,eR=10,gR=8,n=5,h=5,tl=7,tc=2,cR=6))[MON]
+VAR=dict(kaiser=dict(wL=.03,ld=.10,wR=.03,bn=.12,hd=5,shr=3),feral=dict(aL=10,eL=10,aR=10,eR=10,gR=8,n=5,h=5,tl=7,tc=2,cR=6),caos=dict(aL=12,eL=12,gL=10,aR=12,eR=12,gR=10))[MON]
 if EX:VAR={k:v for k,v in {**VAR,**EX}.items() if v}
 def cost(P):
     p=pele(P);c=cruz(p);e=np.maximum(c-b0-3,0);dv=sum((((P[k]-P0[k])/VAR[k])**2).sum() for k in VAR);ch=np.minimum(p[:,2],0).min()

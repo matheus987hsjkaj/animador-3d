@@ -3,13 +3,16 @@
 Responder em português, curto. Seguir a skill `animador-yu-7-clipes`.
 
 ## Passos
-1. Confirmar o nível: normal, dramático ou super dramático. Se faltar, perguntar.
-2. Buscar referências do monstro (carta, anime, mangá) e seguir o jeito dele.
-3. Testar o rig com poses fortes e corrigir se deformar mal.
-4. Fazer os 7 clipes: Idle, Summon, Attack, Defense, Defense_Idle, Damage, Destroy.
-5. Em todos os clipes, medir se armadura, arma ou escudo atravessam o corpo e olhar closes de vários ângulos.
-6. Fazer os sons de Summon, Attack, Defense, Damage e Destroy, sincronizados com os movimentos e efeitos.
-7. Entregar vídeo de prévia com som, .glb, .blend e os 5 .mp3.
+Fazer tudo em uma passada só e perguntar só o que travar o trabalho.
+1. Nível: normal, dramático ou super dramático. Se faltar, perguntar.
+2. Ao mesmo tempo:
+   - Referências do monstro (sempre): carta, anime, mangá e jogos. Na Yugipedia, ver "Card Appearances" do monstro e "Attack and effect names". Seguir o jeito e o ataque dele.
+   - Preparar o ambiente e olhar o modelo: textura de frente, lado, costas e cabeça, e pesos do esqueleto.
+3. Partir do monstro pronto mais parecido (tabela em Ferramentas). Não começar do zero.
+4. Rig: se os pesos originais forem ruins, refazer o esqueleto direto, sem tentar remendar.
+5. Escrever os 7 clipes, os efeitos e os sons de uma vez: Idle, Summon, Attack, Defense, Defense_Idle, Damage, Destroy. Os sons rodam em paralelo com a animação.
+6. Rodar `confere.py`: mede tudo e gera `folha.jpg` e `closes.jpg`. Olhar as duas imagens, juntar todas as correções e rodar de novo. Entregar só sem "FALHOU" e sem cruzamento, deslize ou pulo novo.
+7. Entregar o .glb para o usuário conferir no site dele. Guardar também o .blend e os 5 .mp3. Vídeo de prévia só se ele pedir.
 
 ## Regras
 - Summon: sempre sobe de dentro da carta.
@@ -32,10 +35,22 @@ Responder em português, curto. Seguir a skill `animador-yu-7-clipes`.
 Attack: 2 a 4 s, com efeito em todos os níveis, combinando com o monstro. Damage: ~1 s. Monstro leve reage muito; gigante quase não se mexe.
 
 ## Ferramentas
-- Blender sem janela: `pip install bpy scipy` em um venv.
-- `ferramentas/blade_knight/`: exemplo completo, na ordem `a.py`, `rig.py`, `anim.py` + `clipes.py`, `col.py` (mede cruzamentos). Adaptar os caminhos.
-- `ferramentas/sons/`: `python blue_eyes_ultimate.py fontes SAIDA` gera os 5 sons (numpy, scipy, ffmpeg). Copiar e adaptar por monstro.
-- `ferramentas/visualizar/`: renderiza quadros e vídeo (three.js + Playwright).
+- Ambiente: `python3 -m venv ~/venv && ~/venv/bin/pip install bpy scipy Pillow` (pedir o ok do usuário para instalar).
+- Pasta de trabalho: `bash ferramentas/comum/prepara.sh APELIDO modelo.glb MONSTRO_PARECIDO` monta tudo em `/root/w`. Rodar de lá.
+- Ordem: `rig_*.py`, `anim_*.py SAIDA` (inclui `clipes_*` e `fx_*`; grava .blend e .glb), `confere.py SAIDA MALHA colX.sh PASTA`.
+- `confere.py` (~1 min, em paralelo): cruzamentos, pés, loops, trocas, folga do escudo, .glb e imagens. `YAW` e `DIST` mudam a câmera.
+- `aj.py APELIDO POSE segundos` procura uma pose sem cruzamento. Rodar várias poses em paralelo; os limites de cada monstro ficam em `VAR`.
+- `rot.py`: rotação em Python puro usada pelo `motor.py`. Mesmo resultado do scipy, 2 a 3 vezes mais rápido.
+- Sons: `python MONSTRO.py fontes SAIDA` (em `ferramentas/sons/`). Copiar o do monstro parecido e adaptar.
+- Vídeo, só se pedirem: `vid.py` + `visualizar/previa.py` (mais de 10 min para os 7 clipes).
+
+| Monstro novo | Partir de |
+|---|---|
+| Dragão ou bicho com asas, cauda ou juba | `chaos_emperor_dragon` |
+| Humanoide com arma ou armadura | `kaiser_sea_horse` |
+| Fera ou demônio pequeno | `des_feral_imp` |
+| Robô ou máquina de peças soltas | `x_head_cannon` |
+| Três cabeças | `blue_eyes_ultimate` |
 
 ## Estado
 - Blade Knight (normal): aprovado (animação e sons). Falta testar no app. Sons em `ferramentas/sons/blade_knight.py`.
@@ -44,4 +59,5 @@ Attack: 2 a 4 s, com efeito em todos os níveis, combinando com o monstro. Damag
 - X-Head Cannon (normal, flutua, sem pernas): aprovado (animação e sons). Falta testar no app. Robô: peças separadas nas juntas, com tampa e peso rígido (`rig.py`); UV refeito e pintura assada (`a.py`). Scripts em `ferramentas/x_head_cannon/` (rodar em uma pasta com o modelo original como `x.glb`; ordem: `a`, `rig`, `anim` + `clipes` + `fx`, `col`; `guard` busca uma guarda sem cruzamento); sons em `ferramentas/sons/x_head_cannon.py`.
 - Kaiser Sea Horse (normal): aprovado (animação e sons). Falta testar no app. Esqueleto refeito (o original tinha pesos errados). Placas do ombro e da saia encostam de leve no corpo, mais na queda do Destroy. Scripts em `ferramentas/kaiser_sea_horse/`; sons em `ferramentas/sons/kaiser_sea_horse.py`.
 - Des Feral Imp (normal): aprovado (animação e sons). Falta testar no app. Esqueleto refeito, boca aberta por corte entre os dentes. Scripts em `ferramentas/des_feral_imp/`; sons em `ferramentas/sons/des_feral_imp.py`.
-- Os dois usam `ferramentas/comum/`: juntar tudo em `/root/w`, com `in/kaiser.glb`, `in/feral.glb` e `escudo.glb` (cópia do Blade Knight). Ordem: `prep`, `rig_*`, `anim_*` (inclui `clipes_*`, `fx_*` e `desvio_*.json`), `colk.sh`/`colf.sh` (cruzamentos), `chao` (pés, loops e trocas), `vid` + `visualizar/previa.py` (vídeo sem three.js). `aj`, `sk` e `desv` buscam poses sem cruzamento; `junta` grava o resultado no `desvio_*.json`.
+- Os dois usam `ferramentas/comum/`: juntar tudo em `/root/w`, com `in/kaiser.glb`, `in/feral.glb` e `escudo.glb` (cópia do Blade Knight). Ordem: `prep`, `rig_*`, `anim_*` (inclui `clipes_*`, `fx_*` e `desvio_*.json`), `colk.sh`/`colf.sh` (cruzamentos), `chao` (pés, loops e trocas). `aj`, `sk` e `desv` buscam poses sem cruzamento; `junta` grava o resultado no `desvio_*.json`.
+- Chaos Emperor Dragon (normal): aprovado. Ataque: sopro de fogo que deixa chamas no chão ("Cemetery of Fire", o efeito dele no anime). Asas fecham na frente na defesa. Esqueleto refeito em `pesos_caos.py`. Scripts em `ferramentas/chaos_emperor_dragon/`; sons em `ferramentas/sons/chaos_emperor_dragon.py`.

@@ -1,16 +1,18 @@
 # motor comum: curvas, IK, molas, efeitos, gravacao dos clipes e exportacao
 import bpy,sys,os,json,numpy as np
 from mathutils import Matrix as M,Vector
-from scipy.spatial.transform import Rotation as R
+from rot import R
 from scipy.interpolate import PchipInterpolator as PC
 A=np.array;pi=np.pi;I=R.identity();FPS=30
 D2=lambda **k:k
 E3=lambda e:R.from_euler('ZXY',[e[2],e[0],e[1]],degrees=True)  # (inclina para a frente, rola, gira)
-nz=lambda v:A(v,float)/max(np.linalg.norm(v),1e-9)
+from math import sqrt,atan2
+def nz(v):v=np.asarray(v,float);return v/max(sqrt(float(v@v)),1e-9)
+def cruz3(a,b):x,y,z=a;p,q,r=b;return A([y*r-z*q,z*p-x*r,x*q-y*p])
 def swing(a,b):
-    a,b=nz(a),nz(b);c=np.cross(a,b);s=np.linalg.norm(c);d=a@b
-    if s<1e-7:return I if d>0 else R.from_rotvec(pi*nz(np.cross(a,[.3,.9,.1])))
-    return R.from_rotvec(c/s*np.arctan2(s,d))
+    a,b=nz(a),nz(b);c=cruz3(a,b);s=sqrt(float(c@c));d=float(a@b)
+    if s<1e-7:return I if d>0 else R.from_rotvec(pi*nz(cruz3(a,[.3,.9,.1])))
+    return R.from_rotvec(c*(atan2(s,d)/s))
 def sl(a,b,t):return R.from_rotvec((b*a.inv()).as_rotvec()*t)*a
 def ik(s,w,a,b,pole):
     d=w-s;L=np.linalg.norm(d);L2=np.clip(L,abs(a-b)*1.05,(a+b)*.995);u=nz(d);p=pole-u*(pole@u);p=nz(p);x=(a*a-b*b+L2*L2)/(2*L2);h=np.sqrt(max(a*a-x*x,0));return s+u*x+p*h,s+u*L2,L-L2
@@ -61,8 +63,8 @@ def mola(solve,fn,N,loop,sec,s0=None,s1=None):
             for b,p,om,z,g,lim in sec:
                 qp=cur[p] if p in B else P[i][0][p];alvo=qp*P[i][2].get(b,I)
                 if i:
-                    e=(alvo*cur[b].inv()).as_rotvec();d=cur[b].apply(nz(T[b]-H[b]));w[b]=w[b]+(om*om*e+np.cross(d,-acc[raiz[b]][i])*g*9-2*z*om*w[b])*dt;cur[b]=R.from_rotvec(w[b]*dt)*cur[b]
-                    v=(alvo.inv()*cur[b]).as_rotvec();m=np.linalg.norm(v);l=np.radians(lim)
+                    e=(alvo*cur[b].inv()).as_rotvec();d=cur[b].apply(nz(T[b]-H[b]));w[b]=w[b]+(om*om*e+cruz3(d,-acc[raiz[b]][i])*g*9-2*z*om*w[b])*dt;cur[b]=R.from_rotvec(w[b]*dt)*cur[b]
+                    v=(alvo.inv()*cur[b]).as_rotvec();m=sqrt(float(v@v));l=np.radians(lim)
                     if m>l:cur[b]=alvo*R.from_rotvec(v*l/m);w[b]=w[b]*.7
                 fr[b]=qp.inv()*cur[b]
             out.append(fr)
