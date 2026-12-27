@@ -40,4 +40,5 @@ Attack: 2 a 4 s, com efeito em todos os níveis, combinando com o monstro. Damag
 ## Estado
 - Blade Knight (normal): aprovado. Falta testar no app e fazer os sons.
 - Blue-Eyes Ultimate (dramático): entregue; sons aprovados. Falta testar no app. Scripts em `ferramentas/blue_eyes_ultimate/` (ordem: `ext`, `frame`, `maps`, `cen`, `teeth`, `rig`, `anim` + `clipes` + `fx`, `col`).
+- Blue-Eyes White Dragon (dramático, mais simples que o Ultimate): entregue, falta aprovar e testar no app. Scripts em `ferramentas/blue_eyes/` (ordem: `ext`, `cen`, `head`, `cab` (dentes, língua, olhos), `rig`, `anim` + `clipes` + `fx`, `col`); sons em `ferramentas/sons/blue_eyes.py`; vídeo com `ferramentas/visualizar/previa.py`.
 - Armor Fortress: pendente, ver `ESTADO.md`.
