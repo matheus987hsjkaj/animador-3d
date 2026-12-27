@@ -60,8 +60,13 @@ def solve(fn,t,N):
     for sd,q in(('L',1),('R',-1)):
         pv='Chest';wn=[]
         for i in range(1,7):
-            p=fn(t,1.3*i);b=f'Wing{i}.{sd}'
-            up=(p['wu'][0]+2.6*wv*s(cyc,-.3) if i==1 else p['wb'][0]*(1 if i==2 else .45)+.7*wv*s(cyc,-.45*i))
+            b=f'Wing{i}.{sd}';lg=1.5*(i-1);W_=lambda q_:A([fn(q_,lg)[k_][0] for k_ in('wu','wb','wf','wd')])
+            v=W_(t)-W_(0)+A([fn(0)[k_][0] for k_ in('wu','wb','wf','wd')]);p=dict(zip(('wu','wb','wf','wd'),v[:,None]))
+            # ponta atrasada: dobra contra a velocidade da raiz (na descida fica para cima, na subida pende)
+            if getattr(fn,'cic',0):vel=(W_(t+1)-W_(t-1)-W_(1)+W_(-1))[0]/2
+            else:vel=(W_(min(t+1,N))-W_(max(t-1,0)))[0]/2*np.clip(min(t,N-t)/4,0,1)
+            fol=-9*np.tanh(vel*[0,0,1.0,1.5,1.7,1.6,1.5][i]/9)
+            up=(p['wu'][0]+2.6*wv*s(cyc,-.3) if i==1 else p['wb'][0]*(1 if i==2 else .45)+.7*wv*s(cyc,-.45*i)+fol)
             fw=p['wf'][0]*(1. if i>1 else 1.4)+.6*wv*s(cyc,-.5*i);X[b]=pl(b,pv);Q[b]=Q[pv]*E3((p['wd'][0] if i==1 else 0,up*q,-fw*q));pv=b
         sh,ua,fo,ha=[x+'.'+sd for x in('Shoulder','UpperArm','Forearm','Hand')]
         X[sh]=pl(sh,'Chest');Q[sh]=Q['Chest'];X[ua]=pl(ua,sh);Q[ua]=Q[sh]*E3(P['a'+sd]+wv*A([2.2*s(cyc,-.6*q),0,0]));X[fo]=pl(fo,ua);Q[fo]=Q[ua]*E3((P['e'+sd][0]+wv*2*s(cyc,-1.),0,0));X[ha]=pl(ha,fo);Q[ha]=Q[fo]*E3((P['g'+sd][0]*.4+wv*3*s(cyc,-1.6),0,0));fg='Fingers.'+sd;X[fg]=pl(fg,ha);Q[fg]=Q[ha]*E3((P['g'+sd][0]+wv*4*s(cyc,-2.2),0,0))
