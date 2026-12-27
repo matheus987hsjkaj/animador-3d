@@ -38,6 +38,6 @@ Attack: 2 a 4 s, com efeito em todos os níveis, combinando com o monstro. Damag
 - `ferramentas/visualizar/`: renderiza quadros e vídeo (three.js + Playwright).
 
 ## Estado
-- Blade Knight (normal): aprovado; sons feitos (`ferramentas/sons/blade_knight.py`), falta aprovar os sons e testar no app.
+- Blade Knight (normal): aprovado (animação e sons). Falta testar no app. Sons em `ferramentas/sons/blade_knight.py`.
 - Blue-Eyes Ultimate (dramático): entregue; sons aprovados. Falta testar no app. Scripts em `ferramentas/blue_eyes_ultimate/` (ordem: `ext`, `frame`, `maps`, `cen`, `teeth`, `rig`, `anim` + `clipes` + `fx`, `col`).
 - Blue-Eyes White Dragon (dramático, mais simples que o Ultimate): aprovado (animação, asas e sons). Falta testar no app. Batida de asas reutilizável: `batida` em `clipes.py` e ponta atrasada (`fol`) em `anim.py`. Scripts em `ferramentas/blue_eyes/` (ordem: `ext`, `cen`, `head`, `cab` (dentes, língua, olhos), `rig`, `anim` + `clipes` + `fx`, `col`); sons em `ferramentas/sons/blue_eyes.py`; vídeo com `ferramentas/visualizar/previa.py`.
