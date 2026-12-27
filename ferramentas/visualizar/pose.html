@@ -1,0 +1,15 @@
+<body style="margin:0"><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';import{GLTFLoader}from'three/addons/loaders/GLTFLoader.js';
+const W=480,H=560,r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);
+// poses: [{yaw, pose:{bone:[axis x,y,z deg world]}, seg}]
+window.go=async(k,list,cols)=>{const g=await new GLTFLoader().loadAsync('/m/'+k+'.glb');const s=new T.Scene();s.background=new T.Color(0x556070);s.add(new T.HemisphereLight(0xffffff,0x8899aa,3));const l=new T.DirectionalLight(0xffffff,2.5);l.position.set(2,4,4);s.add(l);s.add(g.scene);
+let m;g.scene.traverse(o=>{if(o.isSkinnedMesh&&(!m||o.geometry.attributes.position.count>m.geometry.attributes.position.count))m=o});m.frustumCulled=false;
+const B={},R=new Map();m.skeleton.bones.forEach(b=>{B[b.name]=b;R.set(b,b.quaternion.clone())});
+const si=m.geometry.attributes.skinIndex,sw=m.geometry.attributes.skinWeight,n=si.count,c=new Float32Array(n*3),q=new T.Color();
+for(let i=0;i<n;i++){let bi=0,bw=-1;for(let j=0;j<4;j++){const w=sw.getComponent(i,j);if(w>bw){bw=w;bi=si.getComponent(i,j)}}q.setHSL((bi*0.381966)%1,.8,.35+.25*(bi%3)/2);c.set([q.r,q.g,q.b],i*3)}
+m.geometry.setAttribute('color',new T.BufferAttribute(c,3));const mat=m.material,seg=new T.MeshLambertMaterial({vertexColors:true,side:2});
+const cam=new T.PerspectiveCamera(25,W/H,.01,50),cv=document.createElement('canvas');cv.width=W*cols;cv.height=H*Math.ceil(list.length/cols);const x=cv.getContext('2d');x.font='20px sans-serif';x.fillStyle='#fff';
+list.forEach((L,i)=>{R.forEach((v,b)=>b.quaternion.copy(v));g.scene.updateMatrixWorld(true);
+for(const n in L.pose||{}){const b=B[n];if(!b){console.log('sem',n);continue}const e=L.pose[n].map(v=>v*Math.PI/180);const wq=new T.Quaternion().setFromEuler(new T.Euler(...e,'XYZ')),pq=b.parent.getWorldQuaternion(new T.Quaternion());b.quaternion.premultiply(pq.clone().invert().multiply(wq).multiply(pq));g.scene.updateMatrixWorld(true)}
+m.material=L.seg?seg:mat;const y=(L.yaw||0)*Math.PI/180,d=L.d||3;const t=L.t||[0,.5,0];cam.position.set(t[0]+Math.sin(y)*d,t[1]+(L.up??.3),t[2]+Math.cos(y)*d);cam.lookAt(...t);r.render(s,cam);x.drawImage(r.domElement,(i%cols)*W,Math.floor(i/cols)*H);x.fillText(L.n||'',(i%cols)*W+8,Math.floor(i/cols)*H+24)});return cv.toDataURL('image/jpeg',.9)};window.ok=1</script>
