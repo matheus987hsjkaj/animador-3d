@@ -8,16 +8,16 @@ Responder em português, curto. Seguir a skill `animador-yu-7-clipes`.
 3. Testar o rig com poses fortes e corrigir se deformar mal.
 4. Fazer os 7 clipes: Idle, Summon, Attack, Defense, Defense_Idle, Damage, Destroy.
 5. Em todos os clipes, medir se armadura, arma ou escudo atravessam o corpo e olhar closes de vários ângulos.
-6. Fazer os sons dos 7 clipes, sincronizados com os movimentos e efeitos.
-7. Entregar vídeo de prévia com som, .glb, .blend e os 7 .mp3.
+6. Fazer os sons de Summon, Attack, Defense, Damage e Destroy, sincronizados com os movimentos e efeitos.
+7. Entregar vídeo de prévia com som, .glb, .blend e os 5 .mp3.
 
 ## Regras
 - Summon: sempre sobe de dentro da carta.
 - Escudo padrão: igual em todos, só em Defense e Defense_Idle. Copiar a malha `Shield_FX` e a animação do osso `fx_shield` de `blade_knight/1_Normal_Blade_Knight.glb`.
 - Pés sem deslizar; trocas entre clipes sem pulo.
-- Sons: um .mp3 por clipe em `<monstro>/sons/`, com o nome do clipe e a mesma duração (o .glb não leva áudio). Combinar com o monstro.
+- Sons: Idle e Defense_Idle não têm som. Nos outros 5, um .mp3 por clipe em `<monstro>/sons/`, com o nome do clipe e a mesma duração (o .glb não leva áudio). Combinar com o monstro.
 - Fonte dos sons: buscar primeiro online, só licença livre (CC0 de preferência), conferindo a página de cada um e anotando em `ferramentas/sons/LICENCAS.md`. Se houver som livre do monstro específico, usar. Os sons dos jogos e do anime de Yu-Gi-Oh! são da Konami: não extrair nem usar.
-- Som do escudo: igual em todos (função `escudo` de `ferramentas/sons/blue_eyes_ultimate.py`). Idle e Defense_Idle baixos, começando e terminando em silêncio para o loop não estalar.
+- Som do escudo: igual em todos (função `escudo` de `ferramentas/sons/blue_eyes_ultimate.py`).
 - Leve para celular: ~30 mil triângulos, texturas 1024.
 - Não gastar créditos de outros serviços (Tripo, vidIQ, Higgsfield, OpenArt) sem autorização.
 - Nada no `main` sem teste. PR só se o usuário pedir.
@@ -34,10 +34,10 @@ Attack: 2 a 4 s, com efeito em todos os níveis, combinando com o monstro. Damag
 ## Ferramentas
 - Blender sem janela: `pip install bpy scipy` em um venv.
 - `ferramentas/blade_knight/`: exemplo completo, na ordem `a.py`, `rig.py`, `anim.py` + `clipes.py`, `col.py` (mede cruzamentos). Adaptar os caminhos.
-- `ferramentas/sons/`: `python blue_eyes_ultimate.py fontes SAIDA` gera os 7 sons (numpy, scipy, ffmpeg). Copiar e adaptar por monstro.
+- `ferramentas/sons/`: `python blue_eyes_ultimate.py fontes SAIDA` gera os 5 sons (numpy, scipy, ffmpeg). Copiar e adaptar por monstro.
 - `ferramentas/visualizar/`: renderiza quadros e vídeo (three.js + Playwright).
 
 ## Estado
 - Blade Knight (normal): aprovado. Falta testar no app e fazer os sons.
-- Blue-Eyes Ultimate (dramático): entregue com sons, aguardando aprovação. Falta testar no app. Scripts em `ferramentas/blue_eyes_ultimate/` (ordem: `ext`, `frame`, `maps`, `cen`, `teeth`, `rig`, `anim` + `clipes` + `fx`, `col`).
+- Blue-Eyes Ultimate (dramático): entregue; sons aprovados. Falta testar no app. Scripts em `ferramentas/blue_eyes_ultimate/` (ordem: `ext`, `frame`, `maps`, `cen`, `teeth`, `rig`, `anim` + `clipes` + `fx`, `col`).
 - Armor Fortress: pendente, ver `ESTADO.md`.

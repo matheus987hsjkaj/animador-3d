@@ -1,4 +1,4 @@
-# Sons dos 7 clipes: camadas de gravacoes CC0 + energia sintetizada. uso: python som.py PASTA_FONTES PASTA_SAIDA
+# Sons dos 5 clipes de acao (Idle e Defense_Idle ficam mudos): camadas de gravacoes CC0 + energia sintetizada. uso: python som.py PASTA_FONTES PASTA_SAIDA
 import sys,os,subprocess,numpy as np
 from scipy.signal import butter,sosfilt,fftconvolve
 SR=44100;SRC,OUT=sys.argv[1:3];os.makedirs(OUT,exist_ok=True);rng=np.random.default_rng(7);cache={}
@@ -38,16 +38,11 @@ def asa(c,q,g,d=.55):c.por(q,ruido(d,90,900,[(0,0),(.35,1),(.55,.5),(1,0)]),.9*g
 def baque(c,q,g):c.por(q,som('stomp_01.ogg',tom=.75),.9*g,.4);c.por(q,som('bang_03.ogg',tom=.7,hi=900),.55*g,.4);c.por(q+1,som('sfx100v2_stones_01.ogg',tom=.7),.22*g,.3)
 def escudo(c,q,sai=False):  # padrao: igual em todos os monstros
     c.por(q,tom(.55,260,520,[(0,0),(.15,1),(.5,.45),(1,0)],(1,.6,.5,.3,.2)),.55,.6);c.por(q,ruido(.45,1200,6000,[(0,0),(.2,1),(1,0)]),.30,.5);c.por(q+6,tom(.7,780,775,[(0,0),(.02,1),(1,0)],(1,0,.4,0,.25)),.28,.8)
-def idle(q):
-    c=Clip(q);v=[(6,S3,0.,1.0,.55,.34),(48,'beast_growl_3.wav',.2,1.1,.8,.26),(84,SN,4.8,.75,.5,.30)] if q>100 else [(8,'beast_growl_3.wav',.2,1.0,.75,.30)]
-    for a in v:rosnado(c,*a[:1],*a[1:5],a[5])
-    c.por(4,ruido((q-8)/30,120,700,[(0,0),(.25,.8),(.5,.15),(.75,.8),(1,0)]),.16);return c
 C={}
 c=C['Summon']=Clip(165)
 c.por(0,som('sfx100v2_thunder_01.ogg',.4,3.2,.7,hi=700,fi=.6,fo=1.2),.55,.2);c.por(0,ruido(2.8,40,260,[(0,0),(.3,.7),(.85,1),(1,0)],9),.8)
 c.por(2,tom(2.7,90,300,[(0,0),(.25,.5),(.8,1),(1,0)],(1,.6,.5,.3),.01),.40,.5);c.por(10,ruido(2.4,900,5000,[(0,0),(.5,.4),(.92,1),(1,0)],13),.20,.5)
 rosnado(c,46,S5,.3,1.0,.5,.45);baque(c,80,.9);asa(c,92,1.1,.6);c.por(97,som('bang_03.ogg',tom=.6),.6,.6);rugido(c,97,2.0,1.15);c.por(100,som('sfx100v2_thunder_01.ogg',.5,1.8,1.),.45,.4);asa(c,128,.8);rosnado(c,144,'beast_growl_3.wav',.3,.6,.8,.25)
-C['Idle']=idle(120)
 c=C['Attack']=Clip(122)
 rosnado(c,4,SN,4.8,.75,.55,.5);asa(c,18,.8,.7)
 for j in range(3):c.por(20+4*j,tom(1.05-.12*j,110*1.26**j,520*1.26**j,[(0,0),(.6,.6),(.96,1),(1,0)],(1,.5,.35,.2),.015),.24,.4)
@@ -57,13 +52,12 @@ for j in range(3):c.por(52+j,tom(1.15,[95,120,151][j],[82,104,130][j],[(0,0),(.0
 c.por(52,ruido(1.2,300,6500,[(0,0),(.03,1),(.8,.8),(1,0)],31),.62,.35);c.por(52,ruido(1.25,40,180,[(0,0),(.05,1),(.85,.9),(1,0)],11),.8)
 c.por(58,som('bang_03.ogg',tom=.55),1.0,.7);c.por(58,som('sfx100v2_thunder_01.ogg',.55,2.0,.9),.75,.4);c.por(68,som('bang_06.ogg',tom=.6),.45,.6);c.por(88,ruido(.8,100,900,[(0,.6),(1,0)]),.35,.5);rosnado(c,98,SN,9.6,.5,.6,.25)
 c=C['Defense']=Clip(32);asa(c,3,.9,.5);rosnado(c,6,SN,0,.45,.6,.5);escudo(c,10)
-C['Defense_Idle']=idle(60)
 c=C['Damage']=Clip(34);c.por(0,som('bang_03.ogg',tom=.85),.9,.3);c.por(0,som('sfx100v2_stones_02.ogg',tom=.7),.25,.2);c.por(2,som(SA,0,1.1*.7,.7,fo=.3),.85,.5);c.por(3,som(SN,9.6,.5,.75,fo=.3),.6,.5);baque(c,9,.35)
 c=C['Destroy']=Clip(128);c.por(0,som('bang_03.ogg',tom=.7),1.,.5);rugido(c,2,1.1,.85,1.);baque(c,21,.5);c.por(34,som(SA,10.3,.8,.5,fo=.4),.55,.6);baque(c,40,.45);baque(c,57,1.2);c.por(60,som('beast_growl_2.wav',0,1.6,.62,fo=1.2),.6,.6)
 c.por(78,ruido(1.6,40,280,[(0,0),(.25,1),(.75,.8),(1,0)],8),.75,.2);c.por(80,tom(1.5,260,60,[(0,0),(.2,.8),(1,0)],(1,.5,.4,.2)),.35,.6)
-# nivel relativo entre os clipes (golpes altos, descanso baixo) e picos iguais em todo celular
-EQ=dict(Defense_Idle=4.,Destroy=2.6,Summon=2.4,Defense=1.,Damage=1.)
-ALVO=dict(Summon=.95,Attack=.95,Destroy=.90,Damage=.85,Defense=.60,Idle=.22,Defense_Idle=.22)
+# nivel relativo entre os clipes  e picos iguais em todo celular
+EQ=dict(Destroy=2.6,Summon=2.4,Defense=1.,Damage=1.)
+ALVO=dict(Summon=.95,Attack=.95,Destroy=.90,Damage=.85,Defense=.60)
 for k,c in C.items():
     x=c.x+.55*fftconvolve(c.r,IR)[:c.n];x=bp(x,70,14000);x=x+EQ.get(k,2.)*bp(x,350,6000,1);  # celular nao toca grave: realca os medios
     pre=np.percentile(abs(x),99.5);x=np.tanh(x/pre*1.1);x=borda(x,.005,.12 if k!='Attack' else .25);x*=ALVO[k]/abs(x).max()
