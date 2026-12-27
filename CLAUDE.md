@@ -1,40 +1,37 @@
-# Animador 3D: monstros do Yu-Gi-Oh! AR
+# Animar monstros do Yu-Gi-Oh! AR
 
-Responder em português, curto. Usar a skill `animador-yu-7-clipes` (regras do app e nomes dos clipes).
+Responder em português, curto. Seguir a skill `animador-yu-7-clipes`.
 
-## Regras combinadas com o usuário
-- Sempre os 7 clipes: Idle, Summon, Attack, Defense, Defense_Idle, Damage, Destroy.
-- Summon: o monstro SEMPRE sobe de dentro da carta.
-- O usuário diz o nível (normal, dramático ou super dramático) antes de cada monstro. Se faltar, perguntar.
-- Antes de animar: buscar referências do monstro (carta, anime, mangá) e ser coerente com elas. Se o rig for ruim, corrigir.
-- Escudo padrão azul-claro igual em todos: aparece só em Defense e Defense_Idle.
-- Antes de entregar: medir cruzamento de malhas (armadura/pernas, arma, escudo) em TODOS os clipes e ver closes de vários ângulos.
-- Entregar: vídeo de prévia dos 7 clipes, .glb e .blend.
-- Nada no `main` sem teste. PR só com pedido explícito. O repositório é público (visto em 2026-12-27).
-- Não gastar créditos de serviços externos (vidIQ, Tripo, Higgsfield, OpenArt) sem autorização.
-- Aprovados vão para `Downloads\Modelos 3D\kaiba\rigados\GLB\animados` no PC do usuário. Se a sessão não acessar o PC, dar um comando PowerShell que baixe o .glb do GitHub (link fixado no commit) e confira o SHA-256.
+## Passos
+1. Confirmar o nível: normal, dramático ou super dramático. Se faltar, perguntar.
+2. Buscar referências do monstro (carta, anime, mangá) e seguir o jeito dele.
+3. Testar o rig com poses fortes e corrigir se deformar mal.
+4. Fazer os 7 clipes: Idle, Summon, Attack, Defense, Defense_Idle, Damage, Destroy.
+5. Em todos os clipes, medir se armadura, arma ou escudo atravessam o corpo e olhar closes de vários ângulos.
+6. Entregar vídeo de prévia, .glb e .blend.
 
-## Níveis (medidos nos exemplos do usuário)
-| | Normal (Cabeça de Dragão) | Dramático (Soldado do Lustro Negro) | Super dramático (Obelisco) |
+## Regras
+- Summon: sempre sobe de dentro da carta.
+- Escudo padrão: igual em todos, só em Defense e Defense_Idle. Copiar a malha `Shield_FX` e a animação do osso `fx_shield` de `blade_knight/1_Normal_Blade_Knight.glb`.
+- Pés sem deslizar; trocas entre clipes sem pulo.
+- Leve para celular: ~30 mil triângulos, texturas 1024.
+- Não gastar créditos de outros serviços (Tripo, vidIQ, Higgsfield, OpenArt) sem autorização.
+- Nada no `main` sem teste. PR só se o usuário pedir.
+- Aprovado: vai para `Downloads\Modelos 3D\kaiba\rigados\GLB\animados` no PC do usuário. Sem acesso ao PC, dar um comando PowerShell que baixe do GitHub.
+
+## Níveis
+| | Normal | Dramático | Super dramático |
 |---|---|---|---|
-| Summon | 3,0 s, sem efeitos | 5,2 s: círculo, coluna de luz, olhos, golpe, onda, poeira | 6,2 s: faíscas, subida pesada, raios, ondas |
-| Attack | 4,0 s: raio pela boca | 2,3 s: corte com rastro | 2,8 s: carrega, avança 1,4x a altura, soco |
-| Damage | 1,2 s: jogado para trás | 1,2 s: recua | 1,0 s: quase não se abala |
-| Destroy | 3,0 s: cai na carta | 3,2 s: ajoelha e afunda | 2,0 s: explode e afunda |
-| Idle | 2 s | 2 s | 4 s |
+| Summon | 3 s, sem efeitos | ~5 s: círculo, coluna de luz, pose, onda no chão | ~6 s: faíscas, raios, ondas de choque |
+| Destroy | cai na carta | ajoelha e afunda | explode e afunda |
 
-O nível muda principalmente o Summon. O ataque tem efeito em todos e combina com o monstro. Leve reage muito; gigante quase não se mexe.
-
-## Escudo padrão
-Pegar a malha `Shield_FX` de `blade_knight/1_Normal_Blade_Knight.glb`. Para monstro de altura ~1: centro a 0,4 à frente e 0,5 de altura, ~0,45 x 0,59. Surge em ~0,2 s, passa a 1,08 em ~0,67 s e assenta em 1,0 em ~0,9 s (curva `shT/shS` em `anim.py`). No Defense_Idle pulsa 2%.
+Attack: 2 a 4 s, com efeito em todos os níveis, combinando com o monstro. Damage: ~1 s. Monstro leve reage muito; gigante quase não se mexe.
 
 ## Ferramentas
-- Blender sem janela: `python3 -m venv DIR && DIR/bin/pip install bpy scipy` (testado com bpy 5.3.1). Se não houver acesso ao PC, trabalhar assim.
-- `ferramentas/blade_knight/`: exemplo completo. Ordem: `a.py` (limpa e reduz a malha), `rig.py` (ossos e pesos), `anim.py` + `clipes.py` (poses, IK, efeitos, exportação), `col.py` (mede cruzamentos), `purge.py` (limpa o .blend).
-- `ferramentas/visualizar/`: three.js + Playwright. `run.js` mede os clipes, `clip.js` faz folhas de quadros, `vid.js` grava quadros, `pose.js` testa o rig. Precisa de `npm i three`, dos .glb em `m/` e das pastas `out/` e `fr/`.
-- Os scripts usam as pastas `w/` e `v/` do scratchpad antigo: adaptar os caminhos. O `anim.py` lia o escudo do .glb do Soldado (`v/m/d.glb`), que não está aqui: usar o escudo do Blade Knight.
+- Blender sem janela: `pip install bpy scipy` em um venv.
+- `ferramentas/blade_knight/`: exemplo completo, na ordem `a.py`, `rig.py`, `anim.py` + `clipes.py`, `col.py` (mede cruzamentos). Adaptar os caminhos.
+- `ferramentas/visualizar/`: renderiza quadros e vídeo (three.js + Playwright).
 
 ## Estado
-- [x] Blade Knight, normal: aprovado em 2026-12-27. Falta testar no app de AR e no celular.
-- [ ] Armor Fortress: ver `ESTADO.md` (o .blend está só no PC do usuário).
-- [ ] Limpar a pasta BlenderIA no PC: aguarda acesso ou a lista de arquivos; só apagar com aprovação.
+- Blade Knight (normal): aprovado. Falta testar no app.
+- Armor Fortress: pendente, ver `ESTADO.md`.
