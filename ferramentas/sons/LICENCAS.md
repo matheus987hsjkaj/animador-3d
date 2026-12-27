@@ -11,5 +11,9 @@ Todos os arquivos de `fontes/` são CC0 (uso livre, sem crédito obrigatório). 
 | `stomp_01.ogg` | rubberduck | https://opengameart.org/content/80-cc0-creture-sfx-2 |
 | `bang_03.ogg`, `bang_06.ogg`, `cannon_02.ogg` | rubberduck | https://opengameart.org/content/25-cc0-bang-firework-sfx |
 | `sfx100v2_*.ogg` | rubberduck | https://opengameart.org/content/100-cc0-sfx-2 |
+| `sword.1.ogg`, `sword.8.ogg`, `sword_clash.1.ogg`, `sword_clash.4.ogg` | StarNinjas | https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes |
+| `armor-light.wav`, `chainmail*.wav`, `metal-ringing.wav`, `swing.wav`, `sword-unsheathe*.wav`, `giant*.wav` | artisticdude | https://opengameart.org/content/rpg-sound-pack |
+| `metal_*.ogg` | rubberduck | https://opengameart.org/content/100-cc0-metal-and-wood-sfx |
+| `step_metal_*.ogg` | HaelDB (CC0 ou OGA-BY 3.0, usado como CC0) | https://opengameart.org/content/footsteps-leather-cloth-armor |
 
 Energia, vento e escudo são sintetizados em `blue_eyes_ultimate.py`.
