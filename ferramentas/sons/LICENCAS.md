@@ -15,5 +15,9 @@ Todos os arquivos de `fontes/` são CC0 (uso livre, sem crédito obrigatório). 
 | `armor-light.wav`, `chainmail*.wav`, `metal-ringing.wav`, `swing.wav`, `sword-unsheathe*.wav`, `giant*.wav` | artisticdude | https://opengameart.org/content/rpg-sound-pack |
 | `metal_*.ogg` | rubberduck | https://opengameart.org/content/100-cc0-metal-and-wood-sfx |
 | `step_metal_*.ogg` | HaelDB (CC0 ou OGA-BY 3.0, usado como CC0) | https://opengameart.org/content/footsteps-leather-cloth-armor |
+| `doomsday_laser_cannon_short.wav` | TAD | https://opengameart.org/content/doomsday-laser-cannon-sound-effect |
+| `overloading.wav` | jwiese (CC0 ou CC-BY 3.0, usado como CC0) | https://opengameart.org/content/overloading-sound |
+| `MachinePowerOff.ogg` | Cough-E | https://opengameart.org/content/machine-shutting-down |
+| `roboticsqueeze.flac` | qubodup | https://opengameart.org/content/quick-drill-fix |
 
 Energia, vento e escudo são sintetizados em `blue_eyes_ultimate.py`.
