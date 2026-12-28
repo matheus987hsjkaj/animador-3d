@@ -10,4 +10,5 @@
 - **Juntas (`juntas.py`):** a primeira queda do `Destroy` dobrava o tornozelo até 97° para o lado; foi refeita e agora nenhuma junta da perna gira mais de 50° em relação ao modelo parado.
 - **Sobras:** cabeça encosta na perna direita no `Destroy` q20 (13 pares de faces); a boca de cima roça a cabeça ao fechar (8 pares, `Summon` q50 e `Defense` q14); na queda, os pés escorregam e a ponta da cauda entra 0,012 no chão.
 - **Three.js:** o arquivo carregou no r188 e os 7 clipes tocaram, sem desenhar na tela.
-- **Pendências:** aprovação do usuário; ouvir os sons; teste no app.
+- **Aprovação:** o usuário respondeu "aprovado" em 2026-12-28, 10:07 (horário de São Paulo).
+- **Pendências:** teste no app; o usuário não comentou os sons.
