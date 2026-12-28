@@ -12,7 +12,7 @@ mir=lambda v:A([-v[0],v[1],v[2]]);fR=nz(GR-H['Hand.R']);GL=A([.112,-.074,.428]);
 planta=lambda x,y,ld,z=.003:tuple(A([x,y,z])+nz(ld)*LB)   # ponto da mao com a base do cajado no chao
 LD0=(-.03,-.10,.99)
 BASE=dict(hp=(0,.0,-.006),hr=(0,0,4),sp=(-1,0,0),ch=(-1,0,-2),hd=(5,0,0),fL=(.0,-.02,0),fLr=(0,4),fR=(-.004,.022,0),fRr=(0,-6),gR=(-.198,-.162,.573),gW=planta(-.186,-.105,LD0),pw=(1,),ld=LD0,lr=(0,),eR=(-.6,.8,-.2),
- wL=(.168,-.030,.478),eL=(.7,.7,0),hL=(0,0,0),tL=(0,),aL=(0,),dL=(.2,),shr=(0,0),rz=(0,),vt=(.12,),am=(0,))
+ wL=(.168,-.030,.478),eL=(.7,.7,0),hL=(0,0,0),tL=(0,),aL=(0,),dL=(.2,),shr=(0,0),rz=(0,),vt=(.12,),am=(0,),dz=(0,))   # dz: parte do angulo entre braco e cajado que o cajado gira dentro do punho, em vez de dobrar o pulso
 curve=fcurva(BASE);err={}
 CAB=['C','L1','L2','R1','R2'];EIX={}
 for k,c in enumerate(CAB):
@@ -29,10 +29,10 @@ def solve(P,t=0,N=1):
     # direita: a mao vai para onde o cajado pede
     ha='Hand.R';fo='Forearm.R';ax=nz(H[ha]-H[fo]);tg=nz(P['ld']);pw=P['pw'][0];g=cs(P['gR'])*(1-pw)+(root+P['gW'])*pw;off=GR-H[ha];wr=g-Rc.apply(off)
     for _ in range(7):
-        er=braco('R',wr,P['eR']);Qh=R.from_rotvec(tg*np.radians(P['lr'][0]))*swing(Q[fo].apply(D0),tg)*Q[fo];wr=wr*.3+.7*(g-Qh.apply(off))
+        er=braco('R',wr,P['eR']);v=Q[fo].apply(D0);dv=swing(v,tg);vk=R.from_rotvec(dv.as_rotvec()*(1-P['dz'][0])).apply(v);Qh=R.from_rotvec(tg*np.radians(P['lr'][0]))*swing(v,vk)*Q[fo];wr=wr*.3+.7*(g-Qh.apply(off))
     Q[ha]=Qh;err['maoR']=max(err.get('maoR',0),float(np.linalg.norm(X[ha]+Qh.apply(off)-g)));err['punhoR']=max(err.get('punhoR',0),np.degrees(np.arccos(np.clip(nz(Q[fo].apply(ax))@nz(Qh.apply(ax)),-1,1))))
-    Q[fo]=Q[fo]*R.from_rotvec(ax*twist(Q[fo].inv()*Qh,ax)*.6);X['Cajado']=pl('Cajado',ha);Q['Cajado']=Qh
-    if 'gi' in P:n=nz(A([0,-1,0])-tg*(-tg[1]));Q['Cajado']=R.from_rotvec(n*np.radians(P['gi']))*Qh
+    Q[fo]=Q[fo]*R.from_rotvec(ax*twist(Q[fo].inv()*Qh,ax)*.6);X['Cajado']=pl('Cajado',ha);Q['Cajado']=swing(vk,tg)*Qh
+    if 'gi' in P:n=nz(A([0,-1,0])-tg*(-tg[1]));Q['Cajado']=R.from_rotvec(n*np.radians(P['gi']))*Q['Cajado']
     # esquerda: livre ou segurando o cajado
     ha='Hand.L';fo='Forearm.L';ax=nz(H[ha]-H[fo]);a=float(np.clip(P['aL'][0],0,1));w0=cs(P['wL']);wr=w0;off=GL-H[ha]
     for _ in range(6 if a>0 else 1):

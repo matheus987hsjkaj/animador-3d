@@ -128,8 +128,8 @@ def fx(clip,f,Q,X):
                 for i in range(NF):   # rastro
                     k=(f-FIRE)-(i%6)*1.3
                     if k>0 and i<12:d=A([np.cos(az[i]),.2,np.sin(az[i])]);w=max(0,1-(i%6)/7);put(f'fx_faisca{i:02d}',p-(TGT-FQP)*.028*(1+i%6)+d*.06*sp_[i],swing(UPZ,[0,1,0]),(1.1*w,1.1*w,2.*w))
-        # carga: circulo pequeno no chao em volta dele
-        s=env(f,10,24,FIRE+4,FIRE+20);put('fx_circulo',c0+A([0,0,.008]),E3((0,0,f*2.2)),(.62*s,.62*s,s))
+        # circulo no chao embaixo dele enquanto flutua
+        s=env(f,6,20,FIRE+22,FIRE+44);put('fx_circulo',c0+A([0,0,.008]),E3((0,0,f*2.2)),(.70*s,.70*s,s))
         k=(f-FIRE)/7
         if 0<=k<1:put('fx_brilho1',FQP,I,.36*(1-k)**.7)
         onda('fx_onda2',FIRE,9,.42,FQP,swing(UPZ,nz(TGT-FQP)),0)
