@@ -1,5 +1,5 @@
 # Magician of Faith, nivel normal
-- Estado: entregue, falta aprovar. O `.glb` desta pasta de monstro ja e o completo (sons e alvo dentro).
+- Estado: aprovado pelo YutoShark em 2026-12-28. O `.glb` desta pasta de monstro ja e o completo (sons e alvo dentro).
 - Referencia do ataque: a Yugipedia nao registra nome de ataque; no episodio 25 ela so aparece virada para baixo e e destruida. O golpe parte do que a carta mostra (cajado com lua crescente e runas): a lua carrega e e lancada no alvo. Os gestos e as cores sao escolha nossa.
 - Ferramentas comuns: `motor.py`, `rot.py`, `riglib.py`, `ren.py`, `col.py`, `chao.py`, `esc.py` (ramo `claude/sagan`, `ferramentas/comum`), `alvo.py` e `completo/junta.py` (ramo `claude/project-thread-93ey17`). Tudo em `/root/w`, com `escudo.glb` e o modelo em `in/faith.fbx`.
 - Ordem: `python prep_fe.py in/faith.fbx fe`, `rig_fe.py fe`, `anim_fe.py out/fe` (inclui `clipes_fe.py` e `fx_fe.py`), `colf.sh`, `chao.py`, sons (`ferramentas/sons/magician_of_faith.py FONTES SAIDA`), `alvo.py ... 0,0.42,2.3`, `junta.py`.
