@@ -56,7 +56,7 @@ for s,q in(('L',1),('R',-1)):
 for s,m in(('L',BL),('R',BR)):
     a,b,c_=SH[s],EL[s],WR[s];n1=(b-a)/np.linalg.norm(b-a);n2=(c_-b)/np.linalg.norm(c_-b);nb=n1+n2;nb/=np.linalg.norm(nb);e=S(-.022,.022,(co-b)@nb);w=S(-.010,.010,(co-c_)@n2)*(e>.99);mis(m,['UpperArm.'+s,'Forearm.'+s,'Hand.'+s],[1-e,e*(1-w),e*w])
 W[CAJ|GEMA]=0;W[CAJ|GEMA,ix['Cajado']]=1
-h=S(.775,.812,z);mis(ROSTO,['Neck','Head'],[1-h,h]);W[CAPAC,ix['Head']]=1
+h=np.maximum(S(.775,.812,z),1-S(-.020,.004,y));mis(ROSTO,['Neck','Head'],[1-h,h]);W[CAPAC,ix['Head']]=1   # o rosto inteiro, com o queixo, fica rigido na cabeca; so a nuca mistura com o pescoco
 # cabelo: interpola entre mechas (angulo) e entre os 3 ossos (distancia da raiz)
 AN=A([-68,-32,0,32,68.]);NM=['R2','R1','C','L1','L2'];i=np.where(cab)[0];t=np.interp(th[i],AN,np.arange(5));a=np.minimum(t.astype(int),3);fa=t-a;fa=fa*fa*(3-2*fa)
 r=np.interp(rad[i],[.04,.125,.225],[0,1,2]);b=np.minimum(r.astype(int),1);fb=r-b
@@ -69,7 +69,7 @@ for s in'LR':m=MEC[s];t=S(.835,.775,z);mis(m,['Head','Mecha.'+s],[1-t,t])
 # suaviza so o corpo (quadril, ombro)
 fixo=~CORPO;W=suaviza(E,W/np.maximum(W.sum(1),1e-9)[:,None],np.where(CORPO,3,0),fixo)
 # pecas pequenas (botoes, fivelas, gemas): rigidas, com o peso medio da superficie mais proxima
-feito=CORPO|CAB|BR|BL|ROSTO|CAJ|GEMA|MEC['L']|MEC['R'];base=np.where(CORPO|CAPAC|BR|BL|ROSTO)[0];T_=cKDTree(co[base])
+feito=CORPO|CAB|BR|BL|ROSTO|CAJ|GEMA|MEC['L']|MEC['R'];base=np.where(CORPO|CAPAC|BR|BL)[0];T_=cKDTree(co[base])
 for q in u:
     m=l==q
     if feito[m].any():continue
