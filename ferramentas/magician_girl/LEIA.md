@@ -9,3 +9,5 @@ Pasta de trabalho: `bash ferramentas/comum/prepara.sh mg "magician girl.glb" mag
 5. `python magician_girl.py fontes PASTA` (em `ferramentas/sons/`): os 5 sons.
 
 `desvmg.py CLIPE R|L quadros` procura desvios que tiram cruzamentos do braço ou do cajado e grava em `/tmp`; as camadas ficam em `desvio_mg.json`.
+
+`perna.py` procura a posição do pé direito erguido sem encostar na outra perna (poses do giro).

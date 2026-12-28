@@ -37,7 +37,7 @@ for f in FS:
     b=ant.copy();cb=custo(b);z=custo(np.zeros(ND));c0=custo(np.zeros(ND),True)[0]
     if z<cb:b,cb=np.zeros(ND),z
     sg=.45;t0=time.time()
-    while time.time()-t0<LIM if (LIM:=min(5.,45./len(FS))) else 0:
+    while time.time()-t0<LIM if (LIM:=min(5.,50./len(FS))) else 0:
         v=np.clip(b+rng.normal(size=ND)*sg*(rng.random(ND)<.5),-1.6,1.6);c=custo(v)
         if c<cb:b,cb=v,c;sg=min(sg*1.25,.7)
         else:sg=max(sg*.975,.04)

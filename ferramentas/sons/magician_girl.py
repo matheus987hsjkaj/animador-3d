@@ -49,16 +49,18 @@ def cristal(f,d=.9,b=5.):  # nota curta de caixinha de musica
 def notas(c,q,fs,passo,g=1.,rev=.6,**k):  # notas em sequencia, passo em quadros
     for i,f in enumerate(fs):c.por(q+i*passo,cristal(f,**k),g,rev)
 C={}
-# Summon: sobe girando com vento (2-38), assenta (40), abaixa (46), pula (49-58) e cai na pose (58)
+# Summon: sobe girando na ponta do pe (0-40), mais uma volta freando (40-58), para com o pe cruzado (60) e acena (60-78)
 c=C['Summon']=Clip(92)
-c.por(1,ruido(1.35,120,1100,[(0,0),(.35,.8),(.85,1),(1,0)],6),.42,.3);c.por(4,brilho(1.2,500,1900,[(0,0),(.5,.5),(.95,1),(1,0)],20),.42,.6);pano(c,12,.4,1.5);pano(c,22,.5,1.5);pano(c,31,.5,1.5);pe(c,40,.9)
-c.por(48.5,som('swing.wav',tom=1.25),.45,.2);pano(c,49,.8,1.5);notas(c,49,(659,784,988),2.6,.55);pe(c,58,1.1);notas(c,58,(1319,1568,1976),1.4,.75);c.por(58,sino(1319,1.1,3.2),.55,.8);c.por(59,brilho(.7,1500,3300,[(0,0),(.1,1),(1,0)],12),.4,.6);pano(c,80,.4,1.5)
-# Attack: risca a voluta no ar (8-25), recua (25-31), estoca (34), a voluta voa girando (34-44), abre em flor (44-66), recolhe (72)
-c=C['Attack']=Clip(84)
-pano(c,5,.4,1.5);c.por(8,tom(.60,392,988,[(0,0),(.2,.6),(.9,1),(1,0)],(1,.22,.10),.012),.50,.5);notas(c,8,(523,587,659,784,880,1047,1175,1319),2.2,.42);c.por(8,ruido(.60,2200,8000,[(0,0),(.3,.7),(1,0)],15),.20,.4)
-pano(c,26,.7,1.4);pe(c,29,.35);c.por(27,tom(.22,988,1760,[(0,0),(.9,1),(1,0)],(1,.3),.02),.45,.4);c.por(31,som('swing.wav',tom=.85),.95,.2);pe(c,33.8,1.1)
-c.por(34,som('bang_03.ogg',tom=1.3,fi=.002),.50,.4);c.por(34,sino(1175,1.,3.),.85,.7);x=tom(.36,1480,620,[(0,1),(.8,.75),(1,0)],(1,.4,.2),.03);c.por(34,x*(.6+.4*np.sin(2*np.pi*17*np.arange(len(x))/SR)),.75,.4);c.por(34,ruido(.36,900,6500,[(0,.8),(.7,.8),(1,0)],17),.50,.3)
-c.por(44,som('cannon_02.ogg',tom=1.4,hi=5500,fi=.002),.62,.6);c.por(44,sino(784,1.2,2.2),1.,.8);notas(c,44,(784,988,1175,1568,1976,2349),1.1,.65,.8);c.por(46,brilho(.95,1200,3600,[(0,1),(.4,.8),(1,0)],26),.65,.7);c.por(44,ruido(.60,300,4500,[(0,1),(1,0)]),.36,.4);pano(c,62,.4,1.5);pe(c,72,.6)
+c.por(1,ruido(1.75,300,2200,[(0,0),(.35,.7),(.70,1),(1,0)],4.5),.30,.3);notas(c,3,(523,587,659,784,880,1047,1175,1319,1568,1760),3.6,.42,.7);c.por(4,brilho(1.7,600,2400,[(0,0),(.5,.5),(.9,1),(1,0)],26),.34,.6)
+for q,g in((10,.35),(20,.45),(30,.5),(40,.5),(48,.4)):pano(c,q,g,1.65)
+pe(c,40,.45);pe(c,59.5,.6);c.por(56,som('swing.wav',tom=1.45),.28,.2);c.por(60,sino(1568,1.0,3.4),.55,.8);notas(c,60,(1319,1568,2093),1.6,.70,.8);notas(c,66,(1760,2093),4.5,.38,.7,b=7.);c.por(61,brilho(.7,1800,3600,[(0,0),(.1,1),(1,0)],12),.36,.6);pano(c,80,.4,1.6)
+# Attack: gira com a fita de luz (7-26), junta a luz no alto (24-34), solta a esfera (36), ela voa (36-46), a flor abre (46-68), recolhe (76)
+c=C['Attack']=Clip(90)
+pano(c,3,.4,1.6);pe(c,9,.4);c.por(8,ruido(.65,500,4200,[(0,0),(.45,1),(1,0)],7),.34,.3);pano(c,13,.6,1.6);pano(c,19,.5,1.6);notas(c,8,(587,659,784,880,988,1175,1319,1568),2.2,.44,.7)
+c.por(22,tom(.47,440,1175,[(0,0),(.6,.7),(.95,1),(1,0)],(1,.25,.10),.012),.55,.5);c.por(23,brilho(.44,1200,3600,[(0,0),(.7,.8),(1,0)],16),.50,.6);pe(c,30,.3)
+c.por(33,som('swing.wav',tom=1.1),.70,.2);pe(c,35.8,.9);c.por(36,som('bang_03.ogg',tom=1.5,fi=.002),.36,.4);c.por(36,sino(1319,1.,3.),.95,.7);notas(c,36,(1319,1568,1976),1.,.50,.7)
+x=tom(.36,1240,660,[(0,1),(.8,.75),(1,0)],(1,.3,.12),.02);c.por(36,x*(.65+.35*np.sin(2*np.pi*14*np.arange(len(x))/SR)),.70,.4);c.por(36,ruido(.36,1200,7000,[(0,.8),(.7,.7),(1,0)],14),.38,.3)
+c.por(46,som('cannon_02.ogg',tom=1.6,hi=5500,fi=.002),.46,.6);c.por(46,sino(880,1.3,2.0),1.,.8);notas(c,46,(880,1109,1319,1760,2217,2637),1.3,.70,.85);c.por(48,brilho(1.0,1400,3800,[(0,1),(.4,.8),(1,0)],28),.62,.7);c.por(46,ruido(.60,400,4500,[(0,1),(1,0)]),.28,.4);notas(c,58,(2217,1760,2637),4.,.28,.8,b=6.);pe(c,76,.4)
 # Defense: recolhe, palma na frente, escudo padrao
 c=C['Defense']=Clip(30);pano(c,4,.6,1.5);pano(c,10,.5,1.5);escudo(c,13)
 # Damage: pancada abafada, faiscas, tecido, passo atras e volta
