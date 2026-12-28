@@ -1,0 +1,4 @@
+# Inseto Devorador de Homens (Man-Eater Bug), nivel normal
+- Entregue, falta aprovar. Ataque: no anime (episodio 45) ele salta do nada e se agarra ao alvo; aqui salta, fecha lamina e garra como pinca (q37), morde (q46), rasga e volta. A cor verde e a lamina brilhando sao escolha nossa. A pagina do anime na Yugipedia nao da nome ao ataque.
+- Rodar de /root/w, com `in/inseto.fbx`, `escudo.glb`, `motor.py`, `rot.py`, `riglib.py`: `prep.py`, `seg.py` (precisa de `plot.py` do Sagan lendo `d.npz`), `rig.py`, `anim_inseto.py SAIDA` (inclui `clipes_inseto.py` e `fx_inseto.py`), `confere.py SAIDA Inseto colI.sh PASTA`, `sons/inseto_devorador.py`, `meta.py GLB META`, `completo/junta.py`.
+- Medido: loops e trocas 0, pes sem deslizar, folga do escudo 0,07, alvo testado em 6 posicoes no Three.js. A gola encosta de leve no ombro em alguns quadros.
