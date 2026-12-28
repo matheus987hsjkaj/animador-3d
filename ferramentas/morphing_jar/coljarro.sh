@@ -1,0 +1,2 @@
+G='{"olho":["Eye","Iris","Globo","Lid.T","Lid.B"],"cima":["Teeth"],"baixo":["Jaw"],"fundo":["Face"],"casca":["Head","Front","Back","Side.L","Side.R"],"aro":["Rim.F","Rim.B","Rim.L","Rim.R"],"base":["Base","Hips"]}'
+P='[["olho","cima"],["olho","aro"],["olho","casca"],["olho","base"],["cima","baixo"],["cima","aro"],["cima","fundo"],["baixo","aro"],["baixo","casca"],["baixo","base"],["fundo","base"],["casca","base"],["casca","aro"]]'
