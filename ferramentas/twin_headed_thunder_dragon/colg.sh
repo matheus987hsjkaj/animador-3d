@@ -1,0 +1,5 @@
+# mede cruzamentos do Twin-Headed Thunder Dragon: sh colg.sh arquivo.blend (um processo por clipe)
+G='{"cabeca":["Head"],"queixo":["Jaw"],"cima":["JawUp"],"pernaL":["Shin.L","Foot.L"],"pernaR":["Shin.R","Foot.R"],"peL":["Toes.L"],"peR":["Toes.R"],"coxas":["Thigh.L","Thigh.R"],"tronco":["Hips","Tail01","Tail02","Tail03"],"cauda":["Tail06","Tail07","Tail08","Tail09","Tail10","Tail11","Tail12","Tail13","Tail14","Tail15"]}'
+P='[["cabeca","queixo"],["cabeca","cima"],["cabeca","pernaL"],["cabeca","pernaR"],["queixo","pernaL"],["queixo","pernaR"],["queixo","peL"],["queixo","peR"],["cima","coxas"],["cima","pernaL"],["cima","pernaR"],["cima","tronco"],["tronco","pernaL"],["tronco","pernaR"],["tronco","peL"],["tronco","peR"],["tronco","cauda"],["cauda","pernaL"],["cauda","peL"],["pernaL","peL"],["pernaR","peR"],["cabeca","coxas"],["queixo","tronco"]]'
+Y=${PY:-python3}
+for c in ${2:-Idle Defense_Idle Attack Damage Defense Destroy Summon};do $Y col.py $1 Twin_Headed_Thunder_Dragon "$G" "$P" $c 2>/dev/null | grep COL & done;wait
