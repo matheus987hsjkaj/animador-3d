@@ -14,10 +14,31 @@ for k_ in range(18):   # runas entre os dois aneis
 al+=sum(lin(np.hypot(x2-.44*np.cos(pi/6+k_*pi/3),y2-.44*np.sin(pi/6+k_*pi/3))-.055,.008) for k_ in range(6));al=np.clip(al+.12*np.clip(1-r2,0,1),0,1)*(r2<1);IC=tex('fx_circulo',al,(.50,.10,1.),(1.,.80,1.))
 IK=tex('fx_coluna',np.repeat((.36*(1-np.linspace(0,1,128))**1.4)[:,None],8,1),(.40,.08,1.),(.95,.75,1.))
 MG,MS,MO,MT,MC,MK=mat('fx_brilho',IG,st=1.25),mat('fx_clarao',IS,st=1.6),mat('fx_onda',IO,st=1.4),mat('fx_giro',IT,st=1.4),mat('fx_circulo',IC,st=1.6),mat('fx_coluna',IK,st=1.2)
-MA=mat('fx_casca',None,(.93,.62,1.),2.4);MA.use_backface_culling=True;MH=mat('fx_halo',None,(.42,.06,1.),1.7);MH.use_backface_culling=True;MH.surface_render_method='BLENDED';[n for n in MH.node_tree.nodes if n.type=='BSDF_PRINCIPLED'][0].inputs['Alpha'].default_value=.13;MN=mat('fx_negro',None,(.010,0,.025),1.);MF=mat('fx_faisca',None,(.80,.45,1.),2.4);MR=mat('fx_raio',None,(.92,.70,1.),2.6)
+# esfera da carta: nucleo ciano, iris azul rachada, corpo roxo e magenta, contorno claro e brilho azul em volta
+def misto(nme,p,st):m=mat(nme,img(nme,p),st=st);m.use_backface_culling=True;return m
+_n=lambda s_,g:(lambda a:(a-a.min())/(a.max()-a.min()))(sum(gf_(np.random.default_rng(s_+q).normal(size=(128,256)),g/2**q,mode='wrap')*g/2**q*.6**q for q in range(3)))
+from scipy.ndimage import gaussian_filter as gf_
+from scipy.spatial import cKDTree
+_la,_lo=np.meshgrid(np.linspace(-pi/2,pi/2,128),np.linspace(-pi,pi,256),indexing='ij');_d3=np.stack([np.cos(_la)*np.cos(_lo),np.cos(_la)*np.sin(_lo),np.sin(_la)],-1)
+_pt=np.random.default_rng(3).normal(size=(46,3));_pt/=np.linalg.norm(_pt,axis=1)[:,None];_dd=cKDTree(_pt).query(_d3+.10*(np.stack([_n(k_,9) for k_ in(1,11,21)],-1)-.5),k=2)[0];_ra=np.exp(-((_dd[...,1]-_dd[...,0])/.032)**2)[...,None]*np.clip((_n(61,8)-.28)*3,0,1)[...,None]
+_m=_n(5,14)[...,None];IP=np.ones((128,256,4));IP[...,:3]=(A([.01,.16,.70])*(1-_m)+A([.08,.55,1.])*_m)*(1-_ra)+A([.0,.02,.22])*_ra;IP[...,3]=(.52+.42*_ra)[...,0]
+_m=np.clip((_n(31,16)-.35)*2.2,0,1)[...,None];_k=np.clip((_n(47,12)-.62)*4,0,1)[...,None];AP=np.ones((128,256,4));AP[...,:3]=A([.035,.0,.13])*(1-_m)+A([.30,.015,.42])*_m;AP[...,:3]=AP[...,:3]*(1-_k)+A([.62,.40,1.])*_k;AP[...,3]=(.68+.10*_m+.05*_k)[...,0]
+MI,MU=misto('fx_iris',IP,1.3),misto('fx_aura',AP,1.2)
+MA=mat('fx_casca',None,(.62,.90,1.),2.2);MA.use_backface_culling=True;MH=mat('fx_halo',None,(.10,.32,1.),1.7);MH.use_backface_culling=True;MH.surface_render_method='BLENDED';[n for n in MH.node_tree.nodes if n.type=='BSDF_PRINCIPLED'][0].inputs['Alpha'].default_value=.13;MN=mat('fx_nucleo',None,(.42,.90,1.),1.9);MN.use_backface_culling=True;MN.surface_render_method='BLENDED';[n for n in MN.node_tree.nodes if n.type=='BSDF_PRINCIPLED'][0].inputs['Alpha'].default_value=.50;MF=mat('fx_faisca',None,(.80,.45,1.),2.4);MR=mat('fx_raio',None,(.55,.90,1.),2.6)
 P3=[(X_,Z_),(X_,Y_),(Y_,Z_)];HB=(0,-.05,.5)
 def esfera(r,k=2):
     import bmesh;b=bmesh.new();bmesh.ops.create_icosphere(b,subdivisions=k,radius=r);b.verts.ensure_lookup_table();v=[list(q.co) for q in b.verts];f=[tuple(q.index for q in p.verts) for p in b.faces];b.free();return v,f,None
+def globo(k=3):   # esfera com desenho em volta
+    v,f,_=esfera(1,k);nv=[];nf=[];uv=[]
+    for t in f:
+        P_=A([v[q] for q in t]);u=np.arctan2(P_[:,1],P_[:,0])/(2*pi)+.5
+        if u.max()-u.min()>.5:u=np.where(u<.5,u+1,u)
+        nf.append(tuple(range(len(nv),len(nv)+3)));nv+=[list(q) for q in P_];uv+=[(float(a),float(np.arcsin(np.clip(z,-1,1))/pi+.5)) for a,z in zip(u,P_[:,2])]
+    return nv,nf,uv
+def nucleo():   # cascas de fora para dentro: miolo aceso, borda macia
+    v=[];f=[]
+    for q in(1.75,1.45,1.2,1.,.8,.6):a,b,_=esfera(q,3);f+=[tuple(i+len(v) for i in t) for t in b];v+=a
+    return v,f,None
 def casca(r,k):   # casca virada para dentro: so aparece o contorno, de qualquer lado
     v,f,_=esfera(r,k);return v,[q[::-1] for q in f],None
 def halo():   # cascas uma dentro da outra: brilho redondo de qualquer lado, sem plano cortando a esfera
@@ -37,15 +58,16 @@ def raio(i):
         for a,b in((0,1),(1,2),(2,0)):f.append((3*j+a,3*j+b,3*j+3+b,3*j+3+a))
     return v,f,None
 add('fx_circulo',quads(1,[(X_,Y_)]),MC,(0,0,.01));add('fx_selo',quads(1,[(X_,Z_)]),MC,HB);add('fx_coluna',tubo(28,.78,.86),MK,(0,0,0));add('fx_giro',quads(1,[(X_,Z_)]),MT,HB)
-add('fx_negro0',esfera(1,3),MN,HB);add('fx_negro1',esfera(1,3),MN,HB);add('fx_casca0',casca(1.,3),MA,HB);add('fx_casca1',casca(1.,3),MA,HB);add('fx_halo0',halo(),MH,HB);add('fx_halo1',halo(),MH,HB)
+add('fx_nucleo0',nucleo(),MN,HB);add('fx_nucleo1',nucleo(),MN,HB);add('fx_casca0',casca(1.,3),MA,HB);add('fx_casca1',casca(1.,3),MA,HB);add('fx_halo0',halo(),MH,HB);add('fx_halo1',halo(),MH,HB)
 add('fx_brilho0',quads(1,P3),MG,HB);add('fx_brilho1',quads(1,P3),MG,HB)
+for i in(0,1):add(f'fx_iris{i}',globo(),MI,HB);add(f'fx_aura{i}',globo(),MU,HB)
 for i in range(NT):add(f'fx_brilhorastro{i}',quads(1,P3),MG,HB)
 add('fx_clarao0',quads(1,P3),MS,HB);add('fx_clarao1',quads(1,P3),MS,HB)
 for i in range(2):add(f'fx_onda{i}',quads(1,[(X_,Y_)]),MO,(0,0,.015))
 for i in range(5):add(f'fx_ondaar{i}',quads(1,[(X_,Z_)]),MO,HB)
 for i in range(NR):add(f'fx_raio{i}',raio(i),MR,HB)
 for i in range(NF):add(f'fx_faisca{i:02d}',FAI,MF,HB)
-H0=monta_fx((('FX_Circulo','fx_circulo',MC),('FX_Selo','fx_selo',MC),('FX_Coluna','fx_coluna',MK),('FX_Giro','fx_giro',MT),('FX_Negro','fx_negro',MN),('FX_Casca','fx_casca',MA),('FX_Halo','fx_halo',MH),('FX_Brilho','fx_brilho',MG),('FX_Clarao','fx_clarao',MS),('FX_Onda','fx_onda',MO),('FX_Raio','fx_raio',MR),('FX_Faiscas','fx_faisca',MF)),esc,SHY)
+H0=monta_fx((('FX_Circulo','fx_circulo',MC),('FX_Selo','fx_selo',MC),('FX_Coluna','fx_coluna',MK),('FX_Giro','fx_giro',MT),('FX_Nucleo','fx_nucleo',MN),('FX_Iris','fx_iris',MI),('FX_Aura','fx_aura',MU),('FX_Casca','fx_casca',MA),('FX_Halo','fx_halo',MH),('FX_Brilho','fx_brilho',MG),('FX_Clarao','fx_clarao',MS),('FX_Onda','fx_onda',MO),('FX_Raio','fx_raio',MR),('FX_Faiscas','fx_faisca',MF)),esc,SHY)
 az=np.arange(NF)*2.39996+rng.uniform(-.2,.2,NF);sp_=rng.uniform(.6,1.2,NF);up_=rng.uniform(.6,1.6,NF);dv=rng.normal(size=(NF,3));dv/=np.linalg.norm(dv,axis=1)[:,None];rd=rng.normal(size=(NR,6,3));rd/=np.linalg.norm(rd,axis=2)[...,None]
 env=lambda f,a,b,c,d:float(np.interp(f,[a,b,c,d],[0,1,1,0]));sai=lambda u:1-(1-min(1,max(0,u)))**2.4;UP=A([0,0,1.])
 def joia(Q,X):return X['Staff']+Q['Staff'].apply(ORBL-H['Staff'])
@@ -55,8 +77,8 @@ def fx(clip,f,Q,X):
     def chao(n,t0,d,R1,p=(0,0,.014)):
         k=(f-t0)/d
         if 0<k<1:put(n,p,R1*(.12+.88*sai(k))*min(1,(1-k)/.18+.02))
-    def eclipse(k,p,R_,g=1.):   # esfera negra com borda de luz: o "negativo" do ataque no anime
-        put(f'fx_negro{k}',p,R_*.94,R.from_rotvec([0,0,f*.2]));put(f'fx_casca{k}',p,R_*1.05+.004);put(f'fx_halo{k}',p,R_*2.3*g,R.from_rotvec(A([.11,.17,.23])*f))
+    def eclipse(k,p,R_,g=1.):   # esfera da carta Magia Negra
+        put(f'fx_nucleo{k}',p,R_*.17*(1+.06*sin(f*1.9)));put(f'fx_iris{k}',p,R_*.60,R.from_rotvec(A([.05,.09,.13])*f));put(f'fx_aura{k}',p,R_*1.0,R.from_rotvec(A([-.04,.03,-.11])*f));put(f'fx_casca{k}',p,R_*1.05+.004);put(f'fx_halo{k}',p,R_*2.3*g,R.from_rotvec(A([.11,.17,.23])*f))
     def solta(t0,p,vel,ids,life,gr=2.2,dirs=None):
         for i in ids:
             q=(f-t0)/FPS;L=(life+(i%4)*3)/FPS

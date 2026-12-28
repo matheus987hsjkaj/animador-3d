@@ -11,7 +11,7 @@ KF=nz(np.cross(h0,n0));FD0,PN0=h0,n0;print('mao esquerda em repouso: dedos',h0.r
 def base3(a,b):a=nz(a);b=nz(b-a*(b@a));return np.stack([a,b,np.cross(a,b)],1)
 def alinha(a0,b0,a,b):return R.from_matrix(base3(A(a,float),A(b,float))@base3(A(a0,float),A(b0,float)).T)
 BASE=dict(hp=(0,0,-.006),hr=(0,0,4),sp=(-1,0,-1),ch=(-1,0,-2),hd=(2,0,-2),fL=(0,-.012,0),fLr=(0,0),fR=(0,.012,0),fRr=(0,0),wL=(.176,-.052,.597),wR=(-.200,-.045,.610),eL=(.6,.8,-.1),eR=(-.6,.8,-.1),
- sd=tuple(D0),fd=(.27,-.45,-.85),pn=(-.82,-.10,-.52),cL=(-4,),ci=(-6,),ct=(0,),ss=(0,),shr=(0,0),rz=(0,),fl=(0,))
+ sd=tuple(D0),fd=(.27,-.45,-.85),pn=(-.82,-.10,-.52),cL=(-4,),ci=(-6,),ct=(0,),ss=(0,),shr=(0,0),rz=(0,),fl=(0,),gl=(28,),vt=(0,))   # gl: quanto o cajado gira dentro da mao; vt: vento no pano de tras
 curve=fcurva(BASE);err={}
 RA={}
 for s in'LR':
@@ -44,7 +44,7 @@ def solve(P,t=0,N=1):
         bd=np.degrees(np.arccos(np.clip(Q[ha].apply(a0)@fw,-1,1)));err['punho'+s]=max(err.get('punho'+s,0),bd);tw=twist(Q[fo].inv()*Q[ha],ax);err['giro'+s]=max(err.get('giro'+s,0),abs(np.degrees(tw)))
         au=nz(H[fo]-H[ua]);Q[ua]=Q[ua]*R.from_rotvec(au*tw*.18);Q0=Q[fo];Q[fo]=Q0*R.from_rotvec(ax*tw*.35);X[tw_]=X[fo]+Q0.apply(H[tw_]-H[fo]);Q[tw_]=Q0*R.from_rotvec(ax*tw*.75)
         X[pd]=pl(pd,sh);S[pd]=R.from_rotvec(sw.as_rotvec()*.17)
-    X['Staff']=pl('Staff','Hand.R');rs=swing(nz(Q['Hand.R'].apply(D0)),nz(P['sd'])).as_rotvec();an_=np.degrees(np.linalg.norm(rs));rs=rs*(28*np.tanh(an_/28)/an_ if an_>.01 else 1);Q['Staff']=R.from_rotvec(rs)*Q['Hand.R']*R.from_rotvec(AXS*np.radians(P['ss'][0]))
+    X['Staff']=pl('Staff','Hand.R');rs=swing(nz(Q['Hand.R'].apply(D0)),nz(P['sd'])).as_rotvec();an_=np.degrees(np.linalg.norm(rs));gl=P['gl'][0];rs=rs*(gl*np.tanh(an_/gl)/an_ if an_>.01 else 1);Q['Staff']=R.from_rotvec(rs)*Q['Hand.R']*R.from_rotvec(AXS*np.radians(P['ss'][0]))
     for f in('Index','Middle','Ring','Little','Thumb'):
         c=P['ci'][0] if f=='Index' else P['cL'][0];pv='Hand.L'
         for j in(1,2,3):
@@ -61,6 +61,7 @@ def solve(P,t=0,N=1):
     for k,m in(('F',1),('B',-1)):
         for s,u in(('L','R'),('R','L')):
             a=m*ang[s][0],m*ang[s][1];b=m*ang[u][0],m*ang[u][1];g=lambda i:max(a[i],.55*b[i],0.);n1=f'Sk{k}1.{s}';zi=pl(n1,'Hips')[2];a1=g(0)*1.08+2.5*(max(ang['L'][0],ang['R'][0])>8);a2=max(g(1)+2,.16*a1);a3=max(g(1)*.9,.05*a1)
+            if k=='B':a1+=.55*P['vt'][0];a2+=.95*P['vt'][0];a3+=1.25*P['vt'][0]
             a1,a2,a3=pano(zi-root[2],LF,a1,a2,a3,.014);W1,W2,W3=[yh*E3((-m*v,0,0)) for v in(a1,a2,a3)];S[n1]=Q['Hips'].inv()*W1;S[f'Sk{k}2.{s}']=W1.inv()*W2;S[f'Sk{k}3.{s}']=W2.inv()*W3
     return Q,X,S
 SEC=[(f'Pad.{s}','Shoulder.'+s,22,.45,.05,8) for s in'LR']+[(f'Hair.{s}','Head',15,.35,.30,13) for s in'LR']+[(f'Sk{k}{j}.{s}','Hips' if j==1 else f'Sk{k}{j-1}.{s}',(17,14,12)[j-1],(.55,.45,.40)[j-1],(.08,.16,.22)[j-1],(8,12,16)[j-1]) for k in'FB' for s in'LR' for j in(1,2,3)]
