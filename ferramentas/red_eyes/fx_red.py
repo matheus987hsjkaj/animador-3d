@@ -20,7 +20,19 @@ bola=np.clip(1.15*np.exp(-(rf/.30)**4)+.85*np.exp(-((rf-.46)/.14)**2)+.30*np.exp
 iG,iS,iO=tex('fx_brilho',BRILHO*.9,C0,C1),tex('fx_clarao',CLARAO,C0,C1),tex('fx_onda',ONDA,C0,C1)
 MC,MK,MA=mat('fx_circulo',iC,st=1.6),mat('fx_coluna',iK,st=1.3),mat('fx_anel',iA,st=1.6);ML,MT,MB=mat('fx_labareda',iL,st=1.8),mat('fx_cauda',iT,st=1.8),mat('fx_bola',iB,st=1.9);MG,MS,MO,MU=mat('fx_brilho',iG,st=1.4),mat('fx_clarao',iS,st=1.8),mat('fx_onda',iO,st=1.4),mat('fx_fumaca',iF,st=.8);MF=mat('fx_faisca',None,(1.,.34,.08),2.5);ME=mat('fx_olho',iG,st=2.)
 es=np.clip(1.1*np.exp(-(rr/.26)**2)+.60*np.exp(-(rr*(1+.10*nf*rr)/.50)**2),0,1)*np.clip((1-rr)/.45,0,1)**1.3;MX=mat('fx_estouro',tex('fx_estouro',es,C0,C1),st=1.8)
+gx,gy=np.meshgrid(np.linspace(0,1,128),np.linspace(-1,1,32));fv=1+.30*np.sin(gy*9+2*np.sin(gx*5))+.18*np.sin(gy*17+gx*6)   # vento: riscos claros que somem nas pontas
+MV=mat('fx_vento',tex('fx_vento',np.clip(np.sin(pi*gx)**1.2*np.exp(-(gy/.50)**2)*fv,0,1)*np.clip((1-abs(gy))/.25,0,1)*.62,(.50,.53,.60),(.95,.96,1.)),st=1.)
+nn=gf(rs.normal(size=(128,128)),9);nn/=nn.std();fa=np.clip(np.exp(-(rr/.52)**2)*(1+.20*nn)-.06,0,1)*np.clip((1-rr)/.45,0,1);pn=np.ones((128,128,4));pn[...,:3]=A([.34,.33,.36])+A([.22,.21,.22])*np.clip(fa*1.3,0,1)[...,None];pn[...,3]=fa*.27;MN_=mat('fx_nevoa',img('fx_nevoa',pn),st=.8)
 # --- pecas
+NV,NN=5,16;P7=[]   # sete planos fracos em direcoes espalhadas: a fumaca fica cheia de qualquer lado, sem virar estrela
+for n in ((1,0,0),(0,1,0),(0,0,1),(1,1,1),(1,-1,1),(-1,1,1),(1,1,-1)):
+    n=nz(A(n,float));a=nz(np.cross(n,(.31,.77,.55)));P7.append((a,np.cross(n,a)))
+def helice(voltas,seg,larg):   # faixa de vento em espiral, raio 1, altura 0 a 1
+    v=[];f=[];uv=[]
+    for i in range(seg+1):
+        u=i/seg;a=2*pi*voltas*u;ra=.86+.22*u
+        for q,t in((-larg,.004),(larg,.996)):v.append([np.cos(a)*ra,np.sin(a)*ra,u*.55+q]);uv.append((.004+.992*u,t))
+    return v,[(2*i,2*i+1,2*i+3,2*i+2) for i in range(seg)],uv
 HB=(0,-.05,.5);HC=(0,0,.008);NF=18;NL=7;rng=np.random.default_rng(31)
 def tubo(k,r0,r1):
     v=[];f=[];uv=[]
@@ -59,8 +71,10 @@ for i in range(2):add(f'fx_puxa{i}',quads(.24,[(X_,Z_)]),MO,HB)
 add('fx_estouro',quads(.17,P3+[((.707,.707,0),Z_),((.707,-.707,0),Z_)]),MX,HB);add('fx_clarao',quads(.27,P3),MS,HB);add('fx_onda',quads(.24,[(X_,Z_)]),MO,HB)
 for i in range(NL):add(f'fx_labareda{i}',chama(),ML,(0,0,.01))
 for i in range(4):add(f'fx_fumaca{i}',quads(.20,P3),MU,HB)
+for i in range(NV):add(f'fx_vento{i}',helice(.80,26,.085),MV,HB)
+for i in range(NN):add(f'fx_nevoa{i:02d}',quads(.36,P7),MN_,HB)
 for i in range(NF):add(f'fx_faisca{i:02d}',FAI,MF,HB)
-H0=monta_fx((('FX_Circulo','fx_circulo',MC),('FX_Coluna','fx_coluna',MK),('FX_Anel','fx_anel',MA),('FX_Olho','fx_olho',ME),('FX_Carga','fx_carga',MB),('FX_Halo','fx_halo',MG),('FX_Aura','fx_aura',MG),('FX_Boca','fx_boca',MS),('FX_Bola','fx_bola',MB),('FX_Rastro','fx_rastro',MT),('FX_Fita','fx_fita',MT),('FX_Puxa','fx_puxa',MO),('FX_Estouro','fx_estouro',MX),('FX_Clarao','fx_clarao',MS),('FX_Onda','fx_onda',MO),('FX_Labareda','fx_labareda',ML),('FX_Fumaca','fx_fumaca',MU),('FX_Faiscas','fx_faisca',MF)),esc,SHY)
+H0=monta_fx((('FX_Circulo','fx_circulo',MC),('FX_Coluna','fx_coluna',MK),('FX_Anel','fx_anel',MA),('FX_Olho','fx_olho',ME),('FX_Carga','fx_carga',MB),('FX_Halo','fx_halo',MG),('FX_Aura','fx_aura',MG),('FX_Boca','fx_boca',MS),('FX_Bola','fx_bola',MB),('FX_Rastro','fx_rastro',MT),('FX_Fita','fx_fita',MT),('FX_Puxa','fx_puxa',MO),('FX_Estouro','fx_estouro',MX),('FX_Clarao','fx_clarao',MS),('FX_Onda','fx_onda',MO),('FX_Labareda','fx_labareda',ML),('FX_Fumaca','fx_fumaca',MU),('FX_Vento','fx_vento',MV),('FX_Nevoa','fx_nevoa',MN_),('FX_Faiscas','fx_faisca',MF)),esc,SHY)
 # olhos: acha o vermelho na textura do proprio modelo
 im=[n.image for n in o.data.materials[0].node_tree.nodes if n.type=='TEX_IMAGE' and any(l.to_socket.name=='Base Color' for l in n.outputs[0].links)][0];w_,h_=im.size;px=np.empty(w_*h_*4,np.float32);im.pixels.foreach_get(px);px=px.reshape(h_,w_,4);uvl=o.data.uv_layers.active.data;hits={'L':[],'R':[]};E_X=RAL.apply(LAT)
 for p in o.data.polygons:
@@ -100,6 +114,24 @@ def fx(clip,f,Q,X):
     if clip=='Attack':
         T0=FOGO;TI=T0+VOO;G1=GIRO[1]-2;olhos(env(f,8,24,TI+8,TI+28)*(1+.5*env(f,G1,T0-6,T0+2,TI)))
         ab=env(f,24,T0-8,T0-1,T0+1);ch=np.clip((f-24)/(T0-26),0,1);ondan('fx_anel2',17,16,1.05) if f<60 else ondan('fx_anel2',POUSO,16,.95)
+        vo=P_vo(f);ab0=T0-4   # vento e fumaca: poeira na decolagem, redemoinho durante o giro, rajada quando as asas abrem, poeira no pouso
+        for i in range(NV):
+            q=(f-GIRO[0]-i*2.4)/12;n=int(q//1);ult=int((GIRO[1]+2-GIRO[0]-i*2.4)//12)
+            if 0<=q and n<ult:u=q-n;e=vida(u);put(f'fx_vento{i}',(0,0,vo+.02+.13*i*1.1+.16*u),E3((4*sin(i*2),4*np.cos(i*3),f*27+i*137)),((.40+.22*u+.03*i)*e**.5,)*2+(1.05*e,))
+            q=(f-ab0-i*.6)/11
+            if 0<=q<1:e=vida(q);put(f'fx_vento{i}',(0,0,vo+.10+.12*i),E3((7*sin(i*2),7*np.cos(i*3),f*17+i*72)),((.35+.85*q**.7)*e**.4,)*2+(1.0*e,))
+        def nevoa(i,q,p,t):
+            if 0<q<1:put(f'fx_nevoa{i:02d}',p,E3((q*50+i*30,i*50,q*70+i*20)),t*(.55+.95*q)*np.clip(q/.16,0,1)*np.clip((1-q)/.5,0,1)**.7)
+        for i in range(NN):
+            an_=i*2*pi/NN*3+.4;ds=A([np.cos(an_),np.sin(an_),0]);k=1+.25*sin(i*2.7)
+            if i%2==0:q=(f-17-(i%3))/15;nevoa(i,q,ds*(.16+.62*k*max(q,0)**.6)+[0,0,.05+.10*max(q,0)],.95)
+            s0=GIRO[0]+1+i*.45 if i%2 else 36+i*.6
+            while s0+14<=T0-3.5:   # sai do corpo girando e e jogada para fora
+                q=(f-s0)/14
+                if 0<q<1:a_=np.radians(float(ATK(s0)['gi'][0]))+i*2.4+q*2.6;ra=.20+.55*q**.7*k;nevoa(i,q,A([np.cos(a_)*ra,np.sin(a_)*ra,vo+.28+.42*((i*5)%7)/6+.12*q]),.95)
+                s0+=16
+            q=(f-ab0-(i%4)*.5)/20;nevoa(i,q,ds*(.18+.95*k*max(q,0)**.5)+[0,0,vo+.45+.28*sin(i*1.9)+.10*q],1.10)
+            if i%2:q=(f-POUSO-(i%3))/16;nevoa(i,q,ds*(.16+.55*k*max(q,0)**.6)+[0,0,.05+.10*max(q,0)],.85)
         if f<T0 and ab>0:put('fx_carga',b+d0*.02,E3((f*8,f*6,0)),ab*(.22+.55*ch**1.3)*(1+.09*sin(f*2.3)));put('fx_aura',b+d0*.02,E3((0,f*4,0)),ab*(.35+.75*ch)*(1+.12*sin(f*1.7+1)))
         bt=max(0,1-abs(f-T0-.5)/3.2)
         if bt>0:put('fx_boca',b+d0*.06,swing(UP,d0)*E3((0,0,f*17)),1.45*bt)
@@ -140,6 +172,7 @@ def fx(clip,f,Q,X):
         for k in r:
             if k!='fx_shield':r[k]=(r[k][0],r[k][1],(1e-4,)*3)
     return r
+P_vo=lambda f:float(CL['Attack'][0](f)['vo'][0])
 def _boca(clip,f):return boca_(*quadro(clip,f))
 json.dump(dict(T0=FOGO,V=VOO,z=float(-_boca('Attack',FOGO)[1])),open('/root/w/red/alvo.json','w'))
 print('tris fx',sum(len(p.vertices)-2 for x in bpy.data.objects if x.name.startswith('FX_') for p in x.data.polygons),'corpo',len(o.data.polygons))
