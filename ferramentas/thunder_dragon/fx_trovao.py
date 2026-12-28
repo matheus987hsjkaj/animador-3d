@@ -1,9 +1,9 @@
 # sopro de trovao: arcos entre os chifres e esfera na boca, raio que chicoteia ate o alvo, estouro com arcos no chao, faiscas e escudo padrao
 esc=escudo(SH,SHY)
-C0,C1=(.12,.34,1.),(.92,.98,1.)
+C0,C1=(1.,.40,.08),(1.,.95,.80)   # laranja dos raios da carta
 ru=np.abs(np.linspace(-1,1,32));fita=np.exp(-(ru/.16)**2)+.42*np.exp(-(ru/.5)**2)*np.clip((1-ru)/.3,0,1);IF=tex('fx_raio',np.tile(fita,(8,1)),C0,C1)
 IG=tex('fx_brilho',BRILHO,C0,C1);IS=tex('fx_clarao',CLARAO,C0,C1);IO=tex('fx_onda',ONDA,C0,C1)
-MR,MG,MC,MO=mat('fx_raio',IF,st=1.7),mat('fx_brilho',IG,st=1.2),mat('fx_clarao',IS,st=1.4),mat('fx_onda',IO,st=1.2);MF=mat('fx_faisca',None,(.55,.8,1),2.6)
+MR,MG,MC,MO=mat('fx_raio',IF,st=1.7),mat('fx_brilho',IG,st=1.2),mat('fx_clarao',IS,st=1.4),mat('fx_onda',IO,st=1.2);MF=mat('fx_faisca',None,(1.,.42,.09),2.6)
 rng=np.random.default_rng(23);TGT=A([0,-2.3,.34]);CHAO=A([0,-2.3,.012])
 def zig(p0,p1,n,amp,w0,w1,rg_=rng):
     """raio: fita quebrada em dois planos"""

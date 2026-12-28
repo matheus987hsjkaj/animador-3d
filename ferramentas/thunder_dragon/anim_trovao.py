@@ -76,6 +76,18 @@ if __name__=='__main__':
         for b,p,*_ in SEC:X[b]=X[p]+Q[p].apply(H[b]-H[p]);Q[b]=Q[p]*SEC_F[nm][f][b]
         cauda_fora(Q,X);return Q,X
     if 'fx' in globals() and '_pre' in globals():_pre()
+    # o jogo interpola entre quadros: efeito escondido ja espera no lugar do quadro vizinho em que aparece, para nao piscar fora do lugar
+    fx_cru=fx;_fx={}
+    def fx(clip,f,Q,X):
+        if clip not in _fx:
+            L=[fx_cru(clip,i,*quadro(clip,i)) for i in range(CL[clip][1]+1)];vis=lambda i,b:0<=i<len(L) and max(L[i][b][2])>.0011;S_=[dict(r) for r in L]
+            for i in range(len(L)):
+                for b in L[i]:
+                    if b!='fx_shield' and not vis(i,b):
+                        k=i+1 if vis(i+1,b) else i-1 if vis(i-1,b) else None
+                        if k is not None:S_[i][b]=(L[k][b][0],L[k][b][1],L[i][b][2])
+            _fx[clip]=S_
+        return _fx[clip][f]
     for nm in ORDER:
         mn=(9,0,'')
         for f in range(0,CL[nm][1]+1,2):
