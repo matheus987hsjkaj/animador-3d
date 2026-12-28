@@ -17,37 +17,62 @@ def DEF(t):
     P=_f(t);pe(P,t,'L',5.8,11.2,.03);pe(P,t,'R',10.8,16.2,.03);return P
 # ATAQUE: Chaos Scepter Blast (Death Ultima). Ergue o cajado, a esfera de relampagos cresce na ponta, mira com a mao esquerda e arremessa
 FIRE=47;HITF=56
-# Pedido do usuario: ele flutua e faz a magia no ar, braco esticado para o lado e cajado apontado para o alvo (pose do Mago Negro no anime).
-# agacha, sobe, carrega ja na pose, recua, dispara, fica pairando e pousa. `dz` gira o cajado dentro do punho para o pulso nao quebrar.
-ALT=.26;mira=lambda g,z=ALT:tuple(nz(A([0,-2.3,.42])-A(g)-A([0,0,z])))
-AR=dict(fL=(.105,.13,.035),fLr=(55,8),fR=(-.045,-.055,.075),fRr=(38,0))
-G1=(-.360,-.305,.660);G2=(-.350,-.245,.650);G3=(-.338,-.345,.655);G4=(-.342,-.310,.660)
-VOA=D2(hp=(0,0,0),hr=(9,0,26),sp=(2,0,8),ch=(1,0,10),hd=(8,0,6),**AR,gW=G1,ld=mira(G1),eR=(-.5,.2,-1),dz=(.5,),wL=(.275,.030,.520),eL=(.5,.9,0),shr=(4,2),vt=(.75,))
+def liso(fn0,N,sg,ini=0,fim=0):
+    """tira o para-e-anda entre as poses: media no tempo (sg(t)=desvio em quadros; 0 nas pontas e no golpe). os pes ficam exatos"""
+    w_=lambda u:2*u*u-u**3
+    def fn(t):   # ini/fim: quadros para arrancar e parar macio
+        P=fn0(t);q=ini*w_(t/ini) if 0<t<ini else N-fim*w_((N-t)/fim) if fim and N-fim<t<N else t
+        return P if q==t else {k:(P[k] if k in('fL','fR','fLr','fRr') else v) for k,v in fn0(q).items()}
+    U=np.linspace(-2.2,2.2,9);W=np.exp(-U*U/2);W/=W.sum()
+    def f(t):
+        P=fn(t);s=min(sg(t),t/2.2,(N-t)/2.2)
+        if s<.05:return P
+        L=[fn(t+u*s) for u in U]
+        return {k:(v if k in('fL','fR','fLr','fRr') else sum(w*q[k] for w,q in zip(W,L))) for k,v in P.items()}
+    return f
+# Pedido do usuario: ele flutua e faz a magia na pose do Mago Negro no anime (imagem que ele mandou): de lado para o alvo, peito aberto,
+# braco direito reto e a mao perto da cabeca do cajado, que passa por tras das costas e sai atras do ombro esquerdo; braco esquerdo aberto para baixo; pernas em A.
+ALT=.31;MT=lambda r:np.stack([r.apply(v) for v in np.eye(3)],1)
+def eul(r):m=MT(r);return tuple(np.degrees([np.arcsin(np.clip(m[2,1],-1,1)),np.arctan2(-m[2,0],m[2,2]),np.arctan2(-m[0,1],m[1,1])]))   # volta do E3
+def corpo(q,s,c,h):   # cada parte = (inclina para o alvo, tomba para +X, gira), em graus e no mundo
+    W=lambda a:R.from_rotvec([np.radians(a[0]),0,0])*R.from_rotvec([0,np.radians(a[1]),0])*R.from_rotvec([0,0,np.radians(a[2])]);q,s,c,h=map(W,(q,s,c,h))
+    return dict(hr=eul(q),sp=eul(q.inv()*s),ch=eul(s.inv()*c),hd=eul(h))
+pes=lambda d,e,gd,ge:dict(fR=tuple(A(d)-H['Foot.R']),fL=tuple(A(e)-H['Foot.L']),fRr=gd,fLr=ge)   # tornozelos no mundo
+mira=lambda g,z=ALT:tuple(nz(A([.30,-2.3,.25])-A(g)-A([0,0,z])))   # desvia um pouco do alvo para o cabo sair por tras das costas, sem furar braco e cabeca
+G1=(-.178,-.438,.568);G2=(-.178,-.368,.600);G3=(-.176,-.480,.552);G4=(-.178,-.468,.560)
+VOA=D2(hp=(0,.0,.0),**corpo((4,0,46),(8,0,56),(11,0,64),(12,-6,24)),**pes((-.045,-.085,.052),(.066,.255,.140),(50,26),(56,50)),gW=G1,ld=mira(G1),ds=(.15,),dz=(.72,),eR=(-.3,.6,-1),wL=(.285,.110,.535),eL=(.2,1,-.6),shr=(4,2),vt=(.85,))
+PL=planta(-.186,-.105,LD0)
 ATK_=curve([(0,'idle'),
- (9,D2(hp=(0,.012,-.075),hr=(8,0,4),sp=(6,0,0),ch=(5,0,0),hd=(14,0,0),gW=(-.195,-.185,.560),ld=(-.03,-.10,.99),wL=(.20,-.03,.49),vt=(.22,))),
- (11,D2(hp=(0,.010,-.066))),
- (15,D2(hp=(0,0,.004),hr=(4,0,12),sp=(1,0,3),ch=(0,0,4),hd=(6,0,2),fLr=(34,2),fRr=(30,-3),fL=(.01,.01,0),fR=(-.004,.022,0),gW=(-.250,-.215,.620),ld=(-.05,-.42,.90),dz=(.15,),wL=(.215,-.02,.500),vt=(.4,))),
- (20,D2(hr=(4,0,20),sp=(0,0,6),ch=(-1,0,8),hd=(4,0,4),fL=(.035,.09,.03),fLr=(50,0),fR=(-.018,-.02,.045),fRr=(38,0),gW=(-.300,-.245,.650),ld=(-.02,-.86,.35),dz=(.5,),wL=(.252,-.01,.515),vt=(.65,))),
- (27,VOA),(34,VOA),
- (42,D2(hr=(2,0,34),sp=(-2,0,9),ch=(-3,0,12),hd=(4,0,8),gW=G2,ld=mira(G2),fL=(.10,.10,.045),fR=(-.045,-.07,.10),wL=(.255,-.03,.560),vt=(.9,))),
- (FIRE,D2(hr=(17,0,26),sp=(5,0,8),ch=(4,0,8),hd=(8,0,6),gW=G3,ld=mira(G3),fL=(.105,.175,.045),fLr=(60,8),fR=(-.045,-.025,.075),wL=(.280,.055,.525),vt=(1.,))),
- (FIRE+4,D2(hr=(13,0,29),sp=(3,0,8),gW=G4,ld=mira(G4),vt=(1.05,))),
- (FIRE+12,D2(hr=(12,0,27),sp=(3,0,8),ch=(2,0,9),gW=G4,ld=mira(G4),fL=(.105,.145,.035),fLr=(56,8),vt=(.8,))),
- (FIRE+26,{**VOA,'vt':(.55,)}),
- (FIRE+36,D2(hr=(5,0,14),sp=(0,0,4),ch=(-1,0,4),hd=(12,0,2),fL=(.02,.05,.02),fLr=(42,2),fR=(-.012,.0,.03),fRr=(34,-3),gW=(-.262,-.235,.635),ld=(-.04,-.42,.90),dz=(.45,),wL=(.225,-.01,.515),vt=(.6,))),
- (FIRE+43,D2(hp=(0,.0,.0),hr=(3,0,7),sp=(1,0,0),ch=(0,0,-1),hd=(12,0,0),fL=FL,fLr=(30,4),fR=FR,fRr=(28,-6),gW=(-.205,-.165,.630),ld=(-.03,-.16,.985),dz=(0,),wL=(.195,-.02,.495),vt=(.35,))),
- (FIRE+49,D2(hp=(0,.008,-.058),hr=(7,0,5),sp=(4,0,-1),ch=(3,0,-2),hd=(10,0,0),fLr=(0,4),fRr=(0,-6),gW=planta(-.186,-.105,LD0),ld=LD0,eR=BASE['eR'],wL=(.18,-.045,.480),eL=BASE['eL'],shr=(0,0),vt=(.1,))),
+ (8,D2(hp=(0,.012,-.088),hr=(9,0,8),sp=(7,0,2),ch=(6,0,2),hd=(16,0,2),wL=(.185,-.075,.485),vt=(.15,))),
+ (11,D2(hp=(0,.010,-.080))),
+ (16,D2(hp=(0,.0,.012),**corpo((2,0,18),(0,0,20),(-3,0,22),(2,0,8)),**pes((-.080,-.030,.066),(.092,.010,.066),(40,0),(44,8)),gW=(-.215,-.170,.640),ld=(-.03,-.22,.97),ds=(.02,),dz=(.1,),wL=(.21,-.01,.50),vt=(.35,))),
+ (23,D2(hp=(0,0,.006),**corpo((2,0,38),(3,0,46),(3,0,52),(8,-3,18)),**pes((-.055,-.060,.085),(.085,.130,.120),(48,18),(54,34)),gW=(-.220,-.350,.640),ld=(-.02,-.93,.36),ds=(.11,),dz=(.72,),eR=(-.3,.6,-1),wL=(.265,.070,.520),eL=(.2,1,-.6),shr=(2,2),vt=(.6,))),
+ (30,VOA),(35,VOA),
+ (42,D2(hp=(0,.030,-.012),**corpo((-3,0,54),(-4,0,66),(-5,0,76),(6,-6,26)),**pes((-.050,-.070,.125),(.075,.190,.130),(44,28),(50,54)),gW=G2,ld=mira(G2),wL=(.265,.020,.525),vt=(.8,))),
+ (FIRE,D2(hp=(0,-.030,.0),**corpo((9,0,44),(14,0,53),(18,0,60),(14,-6,22)),**pes((-.045,-.070,.050),(.066,.268,.162),(52,24),(60,48)),gW=G3,ld=mira(G3),wL=(.285,.105,.525),vt=(.95,))),
+ (FIRE+5,D2(hp=(0,-.018,.0),**corpo((6,0,46),(10,0,56),(13,0,64),(12,-6,24)),gW=G4,ld=mira(G4),vt=(.9,))),
+ (FIRE+14,VOA),
+ (FIRE+25,VOA),
+ (FIRE+34,D2(hp=(0,.0,.008),**corpo((3,0,26),(3,0,30),(3,0,34),(12,0,12)),**pes((-.080,-.040,.066),(.090,.070,.095),(40,6),(46,20)),gW=(-.225,-.250,.655),ld=(-.03,-.45,.89),ds=(.05,),dz=(.45,),wL=(.235,.02,.505),eR=(-.5,.6,-.6),vt=(.65,))),
+ (FIRE+42,D2(hp=(0,.0,.0),hr=(3,0,10),sp=(1,0,2),ch=(1,0,1),hd=(14,0,2),fL=FL,fLr=(26,4),fR=FR,fRr=(24,-6),gW=(-.200,-.135,.625),ld=(-.03,-.14,.985),ds=(0,),dz=(0,),eR=BASE['eR'],wL=(.20,-.02,.495),eL=BASE['eL'],shr=(0,0),vt=(.5,))),
+ (FIRE+48,D2(hp=(0,.010,-.074),hr=(9,0,6),sp=(6,0,0),ch=(5,0,-1),hd=(12,0,0),fLr=(0,4),fRr=(0,-6),gW=PL,ld=LD0,wL=(.185,-.05,.482),vt=(.1,))),
+ (FIRE+54,D2(hp=(0,.004,-.030),hr=(3,0,4),sp=(1,0,-1),ch=(1,0,-2),hd=(7,0,0),vt=(.12,))),
  (110,'idle')])
-def voo(t):  # altura: sobe, paira e pousa
-    s=lambda a,b:(lambda u:u*u*u*(u*(6*u-15)+10))(np.clip((t-a)/(b-a),0,1))
-    return ALT*s(11,29)*(1-s(68,92))+(.012*sin((t-29)*2*pi/36) if 29<t<68 else 0)*min(1,max(0,min(t-29,68-t))/6)
+sm=lambda u:(lambda u:u*u*u*(u*(6*u-15)+10))(min(1,max(0,u)))
+def voo(t):  # altura: impulso rapido, passa um pouco do ponto, paira balancando e desce
+    return ALT*sm((t-10)/16)*(1-sm((t-70)/21))+.022*sin(pi*min(1,max(0,(t-20)/16)))**2+(.011*sin((t-36)*2*pi/34)*min(1,(t-36)/6,(70-t)/6) if 36<t<70 else 0)
+def _atk(t):
+    P=ATK_(t)
+    if 24<t<FIRE-3:k=min(1,(t-24)/10);P['ld']+=A([sin(t*2.7),0,sin(t*3.4)])*.005*k   # treme com a carga
+    if FIRE+1<t<FIRE+20:k=(1-(t-FIRE)/20);P['gW']+=A([0,0,sin(t*3.7)])*.003*k
+    if 30<t<74:k=min(1,(t-30)/8,(74-t)/8);P['fL']+=A([0,.012*sin(t*.19),.010*sin(t*.19+1)])*k;P['fR']+=A([0,.008*sin(t*.17+2),.010*sin(t*.17)])*k;P['wL']+=A([0,.006*sin(t*.18+.5),.008*sin(t*.18)])*k   # membros soltos no ar
+    return P
+_atk=liso(_atk,110,lambda t:1.4 if t<FIRE-7 else .5 if t<FIRE+3 else 1.6)
 def ATK(t):
-    P=ATK_(t);z=voo(t)   # sobe quadril, pes e cajado; o Root fica parado, porque o alvo.js conta com isso
+    P=_atk(t);z=voo(t)   # sobe quadril, pes e cajado; o Root fica parado, porque o alvo.js conta com isso
     k=np.clip((z-.02)/.15,0,1);k=k*k*(3-2*k)   # perto do chao o pe fica no lugar, sem deslizar
     for s,q in(('L',FL),('R',FR)):P['f'+s]=A(q)*(1-k)+P['f'+s]*k;P[f'f{s}r'][1]=BASE[f'f{s}r'][1]*(1-k)+P[f'f{s}r'][1]*k
     for s in'LR':P['f'+s][2]=max(P['f'+s][2],0);P[f'f{s}r'][0]=max(P[f'f{s}r'][0],0)*(.6+.4*min(1,z/.05))
-    if 24<t<FIRE-3:k=min(1,(t-24)/10);P['ld']+=A([sin(t*2.7),0,sin(t*3.4)])*.006*k   # treme com a carga
-    if FIRE+1<t<FIRE+20:k=(1-(t-FIRE)/20);P['gW']+=A([sin(t*2.9),0,sin(t*3.7)])*.0035*k
     P['gW'][2]=max(P['gW'][2],planta(0,0,P['ld'])[2]-z)   # a base do cajado nunca entra no chao
     for k in('hp','fL','fR','gW'):P[k][2]+=z
     return P
