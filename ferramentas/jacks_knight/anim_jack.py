@@ -18,7 +18,7 @@ QT0,QS0=({s:_jo(s)[i] for s in 'LR'} for i in(0,1))
 # hp quadril; hr/sp/ch tronco; hd cabeca (mundo); f* pes; wL/wR pulsos (espaco do peito); e* polo do cotovelo; sd,se lamina e fio (mundo); sn,su frente e cima do escudo (mundo); vt vento no pano
 BASE=dict(hp=(0,0,-.006),hr=(0,0,0),sp=(0,0,0),ch=(0,0,0),hd=(0,0,0),fL=(0,0,0),fLr=(0,0),fR=(0,0,0),fRr=(0,0),
  wL=tuple(H['Hand.L']),eL=(.62,.75,-.1),sn=tuple(SN0),su=tuple(SU0),wR=tuple(H['Hand.R']),eR=(-.62,.75,-.1),sd=tuple(D0),se=tuple(N0),shr=(0,0),rz=(0,),vt=(1,))
-curve=fcurva(BASE);err={};PADF=float(os.environ.get('PADF','.50'));PMAX=np.radians(68)
+curve=fcurva(BASE);err={};PADF=float(os.environ.get('PADF','1.'));PMAX=np.radians(68);PADD=float(os.environ.get('PADD','.03'))
 # saiote: 10 gomos; cada um abre so o bastante para a coxa nao atravessar, e pende com o peso
 NS=10;SK=[f'Saia{k}' for k in range(NS)];SP=np.stack([H[b] for b in SK]);SV=np.stack([T[b]-H[b] for b in SK]);ER=np.stack([nz([v[0],v[1],0]) for v in SV]);AXS=np.stack([nz(cruz3(v,e)) for v,e in zip(SV,ER)])
 N2=2*NS;_mx=lambda q:np.stack([q[k//2] if k%2==0 else (q[k//2]+q[(k//2+1)%NS])/2 for k in range(N2)])
@@ -76,6 +76,8 @@ SEC=[('Pad.L','Shoulder.L',22,.5,.04,5),('Pad.R','Shoulder.R',22,.5,.04,5),('Hai
 exec(open('/root/w/clipes_jack.py').read())
 if not os.environ.get('SEMFX'):exec(open('/root/w/fx_jack.py').read())
 def arruma(Q,X):   # a mola nao pode enfiar o cabelo na armadura nem o pano no chao
+    for s in 'LR':   # a ombreira acompanha o braco inteiro e desliza com ele para fora, longe da gola e do elmo
+        b,sh,ua='Pad.'+s,'Shoulder.'+s,'UpperArm.'+s;u0=nz(H['Forearm.'+s]-H[ua]);u=nz(Q[ua].apply(u0));e=np.arccos(np.clip(u@Q[sh].apply(u0),-1,1));X[b]=X[sh]+Q[sh].apply(H[b]-H[sh])+u*PADD*min(e/1.4,1.)
     qi=Q['Chest'].inv()
     for b,sg in(('Hair1',1),('Hair2',1),('Mecha.L',-1),('Mecha.R',-1)):
         if b=='Hair2':X[b]=X['Hair1']+Q['Hair1'].apply(H[b]-H['Hair1'])

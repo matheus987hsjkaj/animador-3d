@@ -1,4 +1,4 @@
-# Sons do Jack's Knight (Idle e Defense_Idle ficam mudos): espada, armadura e passos de metal e trovao (gravacoes CC0); eletricidade e escudo sintetizados. uso: python jacks_knight.py PASTA_FONTES PASTA_SAIDA
+# Sons do Jack's Knight (Idle e Defense_Idle ficam mudos): espada, armadura e passos de metal (gravacoes CC0); so o escudo e o brilho do metal sao sintetizados. uso: python jacks_knight.py PASTA_FONTES PASTA_SAIDA
 import sys,os,subprocess,numpy as np
 from scipy.signal import butter,sosfilt,fftconvolve
 SR=44100;SRC,OUT=sys.argv[1:3];os.makedirs(OUT,exist_ok=True);rng=np.random.default_rng(7);cache={}
@@ -39,28 +39,18 @@ def escudo(c,q,sai=False):  # padrao: igual em todos os monstros
     c.por(q,tom(.55,260,520,[(0,0),(.15,1),(.5,.45),(1,0)],(1,.6,.5,.3,.2)),.55,.6);c.por(q,ruido(.45,1200,6000,[(0,0),(.2,1),(1,0)]),.30,.5);c.por(q+6,tom(.7,780,775,[(0,0),(.02,1),(1,0)],(1,0,.4,0,.25)),.28,.8)
 def sino(f,d=1.4,b=2.4):  # brilho do metal: sino
     t=np.arange(int(d*SR))/SR;return .22*sum(a*np.sin(2*np.pi*f*r*t)*np.exp(-t*b*(1+.7*i)) for i,(r,a) in enumerate(((1,1),(2.01,.55),(2.98,.42),(4.23,.25),(5.41,.16))))*np.minimum(1,t/.002)
-def eletrico(d,env,dens=60,lo=1400,hi=9000):  # crepitar: estalos curtos ao acaso sobre um zumbido de 120 Hz
-    n=int(d*SR);x=np.zeros(n);k=int(dens*d);pos=(np.sort(rng.random(k))*n).astype(int)
-    for p in pos:
-        m=int(SR*rng.uniform(.002,.018));b=rng.normal(size=m)*np.exp(-np.arange(m)/m*5)*rng.uniform(.3,1.)**2;x[p:p+m]+=b[:max(0,n-p)]
-    x=bp(x,lo,hi);x/=np.sqrt((x**2).mean())*4+1e-9;t=np.arange(n)/SR;z=np.sign(np.sin(2*np.pi*118*t))*.5+np.sin(2*np.pi*237*t)*.4;z=bp(z,200,3500)*(.6+.4*rng.random(n//600+1).repeat(600)[:n]);z/=np.sqrt((z**2).mean())*6
-    return (x+z)*np.interp(t/d,*zip(*env))
-def cai(c,q,g,t=1.):  # raio que cai: estalo seco, trovao e crepitar
-    c.por(q,som('bang_06.ogg',tom=1.1*t,fi=.002),.55*g,.4);c.por(q,som('sfx100v2_thunder_01.ogg',.55,1.0,1.25*t,fi=.002,fo=.5),.70*g,.4);c.por(q,eletrico(.28,[(0,1),(.5,.7),(1,0)],130,1500,11000),.75*g,.4);c.por(q,tom(.22,2100*t,260*t,[(0,1),(.4,.4),(1,0)],(1,.6,.45,.3)),.30*g,.5)
 C={}
 # Summon: sobe da carta (4-40), assenta (40, 46), saudacao com a espada (52) e corte para o lado (58), volta (85)
 c=C['Summon']=Clip(92)
 c.por(2,ruido(1.4,60,420,[(0,0),(.3,.8),(.85,1),(1,0)],9),.50,.2);c.por(6,som('sfx100v2_stones_01.ogg',tom=.7),.22,.3)
 for q,g,t in((12,.35,1.),(24,.45,1.05),(33,.5,1.)):placas(c,q,g,t)
 passo(c,40,1.,1);passo(c,46,.55,2);c.por(47,som('sword-unsheathe.wav',tom=1.05),.55,.5);placas(c,51,.4,1.05);c.por(52,som('metal-ringing.wav',tom=1.2),.26,.8);aco(c,58,'swing.wav',.85,.95,.35);aco(c,58.5,'sword.8.ogg',1.,.50,.6);c.por(59,sino(1320,1.2,2.8),.26,.8);placas(c,60,.45,1.);placas(c,79,.35,1.05)
-# Attack: abaixa e ergue a espada (4-15), raios caem nela (16, 21, 26), arma (30), corta (36), o raio corre (37-41) e cai no alvo (41, 45, 48), pe volta (75)
-c=C['Attack']=Clip(88)
-placas(c,3,.4,1.05);c.por(7,som('sword-unsheathe3.wav',tom=1.05),.45,.5);aco(c,11,'swing.wav',.95,.40,.3)
-for q,g,t in((16,.62,1.15),(21,.72,1.05),(26,.85,.95)):cai(c,q,g,t)
-c.por(16,eletrico(.70,[(0,.2),(.6,.7),(1,.9)],70),.55,.3);c.por(17,tom(.62,170,900,[(0,0),(.6,.5),(.96,1),(1,0)],(1,.5,.35,.2),.015),.30,.4);placas(c,30,.35,1.)
-passo(c,36,.9,2);aco(c,35.5,'swing.wav',.70,1.05,.3);aco(c,36,'sword.1.ogg',.85,.70,.5);c.por(36,eletrico(.24,[(0,.8),(1,1)],150,1200,11000),.95,.3);c.por(36,tom(.20,500,1900,[(0,.4),(1,1)],(1,.6,.45,.3)),.30,.4)
-cai(c,41,1.45,.82);c.por(41,som('cannon_02.ogg',tom=.95,hi=5000,fi=.002),.90,.6);cai(c,45,.70,1.05);cai(c,48,.75,.95);c.por(42,eletrico(.85,[(0,1),(.5,.5),(1,0)],60),.45,.5);c.por(43,som('sfx100v2_stones_01.ogg',tom=.85),.30,.4)
-placas(c,65,.35,1.);passo(c,75,.5,3)
+# Attack: arma a espada atras do ombro (7-21), passo e corte (32), a lamina acerta o alvo (33), pe volta (67)
+c=C['Attack']=Clip(80)
+placas(c,3,.45,1.05);c.por(6,som('sword-unsheathe3.wav',tom=1.05),.40,.4);aco(c,14,'swing.wav',.90,.35,.3);placas(c,20,.40,1.);capa(c,28,.30,1.1)
+passo(c,32,1.,2);aco(c,31,'swing.wav',.75,1.15,.3);aco(c,32,'sword.8.ogg',.95,.60,.4);aco(c,33,'sword.1.ogg',.90,.95,.5)
+c.por(33,som('sword_clash.1.ogg',.13,tom=.95,fi=.002),.75,.5);c.por(33,som('metal_slam_01.ogg',.04,tom=1.1,fi=.002),.45,.4);c.por(34,sino(1180,1.1,3.2),.20,.7);placas(c,35,.45,.95)
+placas(c,56,.35,1.);passo(c,67,.55,3);placas(c,72,.25,1.05)
 # Defense: dois passos (9 e 15), escudo dele na frente, escudo padrao
 c=C['Defense']=Clip(30);placas(c,2,.5,1.05);passo(c,9,.55,2);passo(c,15,.6,1);c.por(13,som('metal_hit_03.ogg',tom=.95),.30,.4);escudo(c,13)
 # Damage: pancada na armadura, passo para tras (8) e volta (27)
