@@ -25,28 +25,25 @@ def IDLE(t):   # um gesto pequeno no meio do loop: ela balanca os dedos da mao l
 GUARD={**BASE,**D2(hp=(0,.016,-.030),hr=(6,0,0),ch=(5,0,4),hd=(4,0,-5),wR=(-.045,-.150,.585),eR=(-.85,.15,-.5),aw=(6,14,10),wL=(.110,-.150,.625),eL=(.80,.25,-.55),tL=(-50,),gL=(0,-35,0),dd=(-4,),ds=(9,),po=(-8,),shr=(-2,-2),ab=(.008,))}
 DEFI=osc(GUARD,60,.40,1)
 DEF=curve([(0,'idle'),(5,D2(hp=(.004,.008,-.004),hr=(-4,0,-3),ch=(-4,0,-3),hd=(-4,0,0),wL=WLr(.012,.004,.040),wR=WRr(-.012,.004,.030),aw=AWr(-6,-5,0),dd=(20,),shr=(4,4))),(15,{**GUARD,'hp':(0,.022,-.042),'hr':(8,0,0),'ds':(14,)}),(22,GUARD),(30,GUARD)])
-# ATAQUE: gira na ponta do pe com o cajado aberto, a fita de luz sobe em volta dela; junta a luz no alto e solta para a frente num passo de danca
-FIRE=36;NA=90;R0A,R1A=7,26
-EX=lambda s:tuple(EIXO-BOLA[s])   # leva a ponta do pe para o eixo do giro
+# ATAQUE: toma impulso, salta com os joelhos dobrados para tras e o cajado aberto ao lado, junta a bola na ponta, lanca para a frente ainda no ar e pousa macio
+FIRE=36;NA=90
+EX=lambda s:tuple(EIXO-BOLA[s])   # leva a ponta do pe para o eixo do giro (Summon)
 def mist(a,b,u,**k):   # pose no meio do caminho entre duas
     a,b={**BASE,**a},{**BASE,**b};return {**{q:tuple(np.atleast_1d(A(a[q],float))*(1-u)+np.atleast_1d(A(b[q],float))*u) for q in BASE},**k}
 COUPE=(1.,-.060,.080,.142,46)
-RODA={**BASE,**D2(hp=(-.004,.002,.004),hr=(1,0,0),ch=(-3,3,0),hd=(-3,4,0),fL=EX('L'),fLr=(26,0),kR=COUPE,wR=(-.140,-.112,.575),eR=(-.88,.16,-.45),aw=(0,-72,0),wL=(.150,-.130,.590),eL=(.85,.10,-.5),tL=(-25,),gL=(0,10,0),dd=(12,),ds=(3,),po=(0,),shr=(3,3),ab=(.006,),jo=(.10,.18))}
-ALTO=D2(hp=(-.002,.040,-.004),hr=(-4,0,-9),ch=(-7,3,-8),hd=(0,5,14),wR=(-.119,-.101,.687),eR=(-.84,.54,-.05),aw=(-18,-12,0),wL=(.135,-.155,.610),eL=(.85,.20,-.5),tL=(-35,),gL=(0,-12,0),ds=(6,),dd=(2,),po=(-4,),shr=(4,10),kR=(0,-.053,.073,.115,40),jo=(0,0),ab=(0,))
-SOLTA=D2(hp=(-.012,-.086,-.026),hr=(9,0,11),ch=(4,-3,9),hd=(-12,6,-14),wR=(-.026,-.128,.628),eR=(-1,.05,-.07),aw=(69,-2,2),wL=(.220,-.030,.600),eL=(.55,.50,-.65),tL=(20,),gL=(0,-8,0),ds=(8,),dd=(4,),po=(-6,),shr=(5,4),fRr=(34,0),ab=(0,))
-VOLTA=D2(hp=(.002,-.036,-.022),hr=(3,0,4),ch=(2,1,4),hd=(0,4,-5),wR=(-.148,-.122,.560),eR=(-.55,.70,-.5),aw=(26,-10,3),wL=WLr(.016,-.006,.034),eL=EL0,tL=(5,),gL=(0,-4,0),ds=(4,),dd=(8,),po=(0,),shr=(1,1),fRr=(8,0))
-PL1=(-.020,-.128,0);PR1=(.012,.030,0)   # onde pousam: esquerdo a frente, direito atras
-_a=curve([(0,'idle'),(4,D2(hp=(-.010,.004,-.026),hr=(4,0,-6),ch=(4,0,-6),hd=(4,0,2),wR=(-.120,-.120,.555),aw=(8,-14,0),wL=WLr(-.010,-.03,.02),dd=(14,),shr=(-1,-1))),(9,mist(BASE,RODA,.85,fL=EX('L'),hp=(-.004,.002,-.004))),(13,RODA),(21,{**RODA,'wR':(-.138,-.098,.655),'aw':(-3,-36,0),'wL':(.135,-.140,.625),'hd':(-5,5,0)}),
- (26,mist(RODA,{**RODA,**ALTO},.70,kR=(.75,-.070,.084,.120,40),fLr=(10,0))),(30,ALTO),(32,mist({**RODA,**ALTO},{**RODA,**ALTO,**SOLTA},.12)),(34,mist({**RODA,**ALTO},{**RODA,**ALTO,**SOLTA},.62)),(FIRE,SOLTA),(FIRE+3,{**SOLTA,'hp':(-.012,-.096,-.032),'hr':(11,0,13),'aw':(73,-2,2)}),(FIRE+8,SOLTA),(FIRE+22,{**SOLTA,'hp':(-.012,-.080,-.022),'aw':(65,-2,2),'dd':(9,)}),
- (FIRE+31,VOLTA),(FIRE+41,D2(hp=(.006,0,-.018),hr=(1,-1,0),ch=(1,2,2),hd=(3,2,-3),wR=WRr(-.002,0,.008),aw=AWr(4,0,0),wL=WLr(.002,0,.004),tL=(0,),gL=(0,0,0),ds=(0,),dd=(7,),shr=(0,0),fRr=(0,0))),(FIRE+48,D2(hp=(.006,0,-.012))),(NA,'idle')])
-gira_a=PC([0,5,9,21,27,30,NA],[0,0,26,300,356,360,360])   # uma volta inteira
+AGACHA=D2(hp=(-.004,.016,-.085),hr=(14,0,-8),ch=(8,0,-6),hd=(-14,0,8),wR=(-.150,-.030,.520),aw=(0,-30,0),wL=(.170,.020,.500),tL=(0,),gL=(0,0,0),dd=(22,),shr=(-2,-2))
+SOBE=D2(hp=(0,.0,.075),hr=(4,0,-10),ch=(-4,2,-8),hd=(-4,2,10),wR=(-.175,-.045,.640),aw=(-4,-36,0),wL=(.186,-.070,.600),dd=(50,),po=(14,),shr=(4,5))
+KLA,KRA=(1.,.105,.185,.400,112),(1.,-.075,.150,.300,96)
+VOA=D2(hp=(.004,.020,.170),hr=(16,8,-16),ch=(-10,5,-10),hd=(-6,-6,20),wR=(-.196,-.036,.690),aw=(-4,-44,0),wL=(.186,-.074,.640),tL=(0,),gL=(0,0,0),dd=(80,),ds=(0,),po=(25,),shr=(5,8),kL=KLA,kR=KRA,ab=(.008,))
+ARMA={**VOA,**D2(hp=(.004,.034,.182),hr=(12,8,-24),ch=(-12,5,-16),hd=(-4,-6,32),wR=(-.186,.020,.705),aw=(-16,-46,0),wL=(.176,-.092,.648),shr=(5,10))}
+LANCA={**VOA,**D2(hp=(-.004,-.030,.160),hr=(20,0,4),ch=(6,-3,6),hd=(-20,3,-8),wR=(-.100,-.156,.615),aw=(66,-10,-7),wL=(.225,.030,.565),tL=(0,),gL=(0,0,0),dd=(16,),ds=(6,),po=(0,),shr=(5,2),kL=(1.,.105,.200,.390,116),kR=(1.,-.075,.200,.330,104))}
+POUSA=D2(hp=(0,.0,-.075),hr=(12,0,4),ch=(6,0,4),hd=(-10,0,-6),wR=(-.120,-.120,.560),aw=(20,-14,0),wL=(.205,-.030,.560),tL=(0,),gL=(0,0,0),dd=(14,),shr=(2,1),kL=(0,.105,.10,.20,60),kR=(0,-.075,.10,.18,60),ab=(0,))
+_a=curve([(0,'idle'),(8,AGACHA),(10,AGACHA),(14,{**AGACHA,**SOBE}),(20,VOA),(26,{**VOA,'hp':(.004,.024,.182)}),(31,ARMA),(33,mist({**ARMA},{**LANCA},.25)),(FIRE,LANCA),(FIRE+3,{**LANCA,'hp':(-.004,-.036,.150),'ch':(8,-3,8)}),(FIRE+8,{**LANCA,'hp':(-.003,-.024,.110)}),(FIRE+14,{**LANCA,**POUSA,'hp':(0,-.006,-.030)}),(FIRE+18,{**LANCA,**POUSA}),(FIRE+22,{**LANCA,**POUSA,'hp':(0,0,-.066)}),
+ (FIRE+36,D2(hp=(.004,0,-.016),hr=(2,-1,0),ch=(1,2,2),hd=(1,2,-3),wR=WRr(-.004,0,.012),aw=AWr(3,0,0),wL=WLr(.004,0,.008),dd=(8,),shr=(0,0),kL=(0,.105,.10,.20,60),kR=(0,-.075,.10,.18,60))),(NA,'idle')])
+kL_=PC([0,13,18,FIRE+7,FIRE+14,NA],[0,0,1,1,0,0]);kR_=PC([0,12,17,FIRE+9,FIRE+16,NA],[0,0,1,1,0,0])
 def ATK(t):
-    P=_a(t);P['gy'][0]=float(gira_a(t)) if t<30 else 0.
-    P['fL'][:]=0;P['fR'][:]=0
-    for q in((3,9,(0,0,0),EX('L'),.020),(30,FIRE,EX('L'),PL1,.030),(FIRE+30,FIRE+40,PL1,(0,0,0),.024)):passo(P,t,'L',*q[:4],q[4],8)
-    if t>22:P['fR'][:]=PR1
-    if t>FIRE+38:passo(P,t,'R',FIRE+38,FIRE+46,PR1,(0,0,0),.016)
-    return P
+    P=_a(t);P['kL'][0]=float(kL_(t));P['kR'][0]=float(kR_(t));P['fLr'][:]=(28*jan(t,10,13,15,18),0);P['fRr'][:]=(28*jan(t,9,12,14,17),0)
+    e=jan(t,18,22,28,32);P['hp'][2]+=.006*e*sin(t*.5);return P
 # DANO: tranco no primeiro quadro, um passo para tras, dobra para a frente e volta
 HIT=D2(hp=(0,.050,-.022),hr=(-12,3,-8),ch=(-11,3,-6),hd=(-15,-6,-6),wR=(-.161,-.055,.577),eR=(-.95,.26,-.16),aw=(-12,-30,0),wL=(.215,-.075,.615),eL=(.75,.35,-.5),gL=(-20,-15,0),ds=(14,),dd=(-8,),po=(-12,),shr=(7,7))
 _d=curve([(0,'idle'),(3,HIT),(8,{**HIT,'hp':(0,.072,-.028),'hr':(-8,3,-7),'hd':(-8,-5,-4),'aw':(-7,-26,0)}),

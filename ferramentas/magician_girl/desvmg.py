@@ -19,19 +19,19 @@ def pos(P,f):
     Q,X,s=solve(P,f,N)
     for b,p,*_ in SEC:X[b]=X[p]+Q[p].apply(H[b]-H[p]);Q[b]=Q[p]*SF[CLP][f][b]
     return Q,X
-CAN=[('wR',3,.045),('eR',3,.6),('aw',3,14.)] if LADO=='R' else [('wL',3,.05),('eL',3,.6),('gL',3,14.)]
+CAN=[('wR',3,.045),('aw',3,14.)] if LADO=='R' else [('wL',3,.05),('gL',3,10.)]
 SF={}
 for nm in [q for q in ('Idle','Defense_Idle',CLP)]:
     if nm in SF:continue
     a_=CL[nm];SF[nm]=mola(solve,a_[0],a_[1],a_[2],SEC,*[None if b is None else SF[b[0]][b[1]] for b in BND[nm]])
-fn,N,_=CL[CLP];rng=np.random.default_rng(1);ND=9;ant=np.zeros(ND);res=[]
+fn,N,_=CL[CLP];rng=np.random.default_rng(1);ND=6;ant=np.zeros(ND);res=[]
 for f in FS:
     P0=fn(f);Q,X=pos({k:v.copy() for k,v in P0.items()},f);fixo={k:arv(k,Q,X)[0] for k in S if k not in MOV};err0=None
     def custo(v,det=False):
         P={k:q.copy() for k,q in P0.items()};i=0
         for k,d,e in CAN:P[k]=P[k]+v[i:i+d]*e;i+=d
         err.clear();Q,X=pos(P,f);T={k:arv(k,Q,X)[0] for k in MOV};c=sum(w*len(T[a].overlap(T[b] if b in T else fixo[b])) for a,b,w in PR);e_=max(err['mao'+LADO],0)*4000
-        if LADO=='R':e_+=max(err['punho']-32,0)**2*.03+max(err['giro']-85,0)**2*.02;Tt=X['Staff']
+        if LADO=='R':e_+=err['desvio']*.15;Tt=X['Staff']
         if det:return c,round(err['punho']) if LADO=='R' else 0
         return c+e_+3.*(v@v)+5.*((v-ant)@(v-ant))
     b=ant.copy();cb=custo(b);z=custo(np.zeros(ND));c0=custo(np.zeros(ND),True)[0]

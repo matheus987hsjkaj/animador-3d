@@ -11,3 +11,7 @@ Pasta de trabalho: `bash ferramentas/comum/prepara.sh mg "magician girl.glb" mag
 `desvmg.py CLIPE R|L quadros` procura desvios que tiram cruzamentos do braço ou do cajado e grava em `/tmp`; as camadas ficam em `desvio_mg.json`.
 
 `perna.py` procura a posição do pé direito erguido sem encostar na outra perna (poses do giro).
+
+`bracos.py` mostra a dobra do cotovelo, o giro do antebraço e o punho de cada clipe; `pes.py CLIPE` mostra a altura e o escorregão das botas.
+
+Site para ver: `python ferramentas/visualizar/monta_site.py SITE.html modelo.glb "Nome" index.html` põe o modelo dentro de uma cópia do Monster Motion Lab, aberto no Idle. `node pagina.mjs index.html` (com `jsdom`) confere sem navegador que a página carrega e toca os clipes; não mostra imagem.

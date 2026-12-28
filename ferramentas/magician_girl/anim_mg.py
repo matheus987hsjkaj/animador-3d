@@ -14,11 +14,11 @@ EL0,ER0=polo('UpperArm.L','Forearm.L','Hand.L'),polo('UpperArm.R','Forearm.R','H
 WL0,WR0=tuple(H['Hand.L']),tuple(H['Hand.R']);EIXO=A([H['Hips'][0],H['Hips'][1],0]);CX=H['Hips'][0]
 FP={s:co[dm=='Foot.'+s][::2]-H['Foot.'+s] for s in 'LR'};DS={s:nz((T['Foot.'+s]-H['Foot.'+s])*[1,1,0]) for s in 'LR'}
 NC=8;ANG=[2*pi*(i+.5)/NC for i in range(NC)];SKU=[A([np.sin(a),-np.cos(a),0]) for a in ANG];SKL=[1. if np.sin(a)>0 else 0. for a in ANG]
-HINGE=A([-1.,0,0]);PMAX=32.;BOLA={s:H['Foot.'+s]*[1,1,0]+DS[s]*.070 for s in 'LR'}
+HINGE={'R':cruz3(H['Forearm.R']-H['UpperArm.R'],H['Hand.R']-H['Forearm.R']),'L':A([-.93,-.30,-.20])};PMAX=30.;GMAX=70.;TC=0.;BOLA={s:H['Foot.'+s]*[1,1,0]+DS[s]*.070 for s in 'LR'}
 DEDOS=('Index','Middle','Ring','Little');NPALMA=nz(A([.83,0,.55]))
 # hp quadril; hr/ch corpo (ch dividido entre Spine e Chest); hd cabeca; f* pes; f*r (calcanhar sobe, gira); lf 1 = pes presos ao corpo (queda)
 # wL/wR pulsos no espaco do peito; aw cajado no mundo; tL giro da palma esquerda; gL mao esquerda; dd dedos fecham; ds dedos abrem em leque; po polegar; wd onda dos dedos
-BASE=dict(hp=(0,0,0),hr=(0,0,0),ch=(0,0,0),hd=(0,0,0),fL=(0,0,0),fLr=(0,0),fR=(0,0,0),fRr=(0,0),lf=(0,),wL=WL0,eL=EL0,aw=AW0,wR=WR0,eR=ER0,gL=(0,0,0),tL=(0,),dd=(0,),ds=(0,),po=(0,),wd=(0,0),shr=(0,0),rz=(0,),gy=(0,),ab=(0,),wv=(1,),kR=(0,-.06,.05,.20,50),jo=(0,0))
+BASE=dict(hp=(0,0,0),hr=(0,0,0),ch=(0,0,0),hd=(0,0,0),fL=(0,0,0),fLr=(0,0),fR=(0,0,0),fRr=(0,0),lf=(0,),wL=WL0,eL=EL0,aw=AW0,wR=WR0,eR=ER0,gL=(0,0,0),tL=(0,),dd=(0,),ds=(0,),po=(0,),wd=(0,0),shr=(0,0),rz=(0,),gy=(0,),ab=(0,),wv=(1,),kR=(0,-.06,.05,.20,50),kL=(0,.11,.05,.20,50),jo=(0,0))
 BASE.update(hp=(.006,0,-.010),hr=(0,-1.5,0),ch=(0,2.5,2),hd=(1,2,-3),wL=tuple(A(WL0)+A([.013,-.014,.010])),wR=tuple(A(WR0)+A([-.004,-.012,.012])),aw=(5,-13,AW0[2]),dd=(6,))
 DV=json.load(open('/root/w/desvio_mg.json')) if os.path.exists('/root/w/desvio_mg.json') else {}
 curve=fcurva(BASE);err={}
@@ -32,15 +32,19 @@ def solve(P,t=0,N=1):
         sh,ua,fo,ha=[k+'.'+s for k in('Shoulder','UpperArm','Forearm','Hand')];q=1 if s=='L' else -1
         Q[sh]=Rc*E3((0,-P['shr'][0 if s=='L' else 1]*q,0));X[sh]=pl(sh,'Chest');X[ua]=pl(ua,sh);alvo=cs(P[w])
         if s=='R':DJ=E3(P['aw']).apply([0,0,1.]);qm=swing(D0,DJ);fz=min((alvo+qm.apply(p-H[ha]))[2] for p in PTAS)-root[2];alvo=alvo+A([0,0,max(.003-fz,0)])
-        el,wr,er=ik(X[ua],alvo,ln(ua,fo),ln(fo,ha),Rc.apply(P[e]));nota('mao'+s,er)
+        dn=nz(Rc.inv().apply(alvo-X[ua]));pol=A([q*.50,.55,-.70])+A([q*.35,-.45,.0])*max(float(dn[2]),0)   # cotovelo sempre para baixo, para tras e um pouco para fora
+        el,wr,er=ik(X[ua],alvo,ln(ua,fo),ln(fo,ha),Rc.apply(pol));nota('mao'+s,er)
         Q[ua]=Q[sh]*swing(H[fo]-H[ua],Q[sh].inv().apply(el-X[ua]));X[fo]=el;Q[fo]=Q[ua]*swing(H[ha]-H[fo],Q[ua].inv().apply(wr-el));X[ha]=wr;ax=nz(H[ha]-H[fo])
-        if s=='R':   # o cajado gira livre no proprio eixo: o antebraco torce e o punho so dobra o que falta
-            a_=Q[fo].apply(ax);s_=Q[fo].apply(D0);p_,q_=s_-a_*(s_@a_),DJ-a_*(DJ@a_);tw=atan2(float(cruz3(p_,q_)@a_),float(p_@q_));Qh=R.from_rotvec(a_*tw)*Q[fo];Q[fo]=R.from_rotvec(a_*tw*.65)*Q[fo];dob=swing(Qh.apply(D0),DJ);Q[ha]=dob*Qh;nota('punho',np.degrees(dob.magnitude()));nota('giro',abs(np.degrees(tw)))
-        else:   # cotovelo como dobradica: o antebraco gira para dobrar no plano do braco; depois a palma gira (tL) e o punho dobra ate PMAX
-            du,df=nz(el-X[ua]),nz(wr-el);hx=cruz3(du,df);sb=float(np.linalg.norm(hx));k=np.clip((sb-.10)/.32,0,1);k=k*k*(3-2*k)
-            if k>1e-6:
-                h0=nz(HINGE-ax*(HINGE@ax));p_=Q[fo].apply(h0);q_=nz(hx-df*(hx@df));ang=atan2(float(cruz3(p_,q_)@df),float(p_@q_));Q[fo]=R.from_rotvec(df*ang*k)*Q[fo];nota('giroL',abs(np.degrees(ang*k)))
-            tw=np.radians(P['tL'][0]);Q[fo]=Q[fo]*R.from_rotvec(ax*tw*.6);g_=E3(P['gL']).as_rotvec();m_=float(np.linalg.norm(g_));lim=np.radians(PMAX);g_=g_*(lim*np.tanh(m_/lim)/m_) if m_>1e-6 else g_;Q[ha]=Q[fo]*R.from_rotvec(ax*tw*.4)*R.from_rotvec(g_)
+        # o cotovelo e uma dobradica: o antebraco gira ate dobrar no plano do braco; a partir dai a palma so gira GMAX e o punho so dobra PMAX
+        du,df=nz(el-X[ua]),nz(wr-el);hx=cruz3(du,df);sb=float(np.linalg.norm(hx));nota('dobra'+s,np.degrees(np.arcsin(min(sb,1))) if du@df>0 else 180-np.degrees(np.arcsin(min(sb,1))));k=np.clip((sb-.06)/.24,0,1);k=k*k*(3-2*k);h0=nz(HINGE[s]-ax*(HINGE[s]@ax));p_=Q[fo].apply(h0)
+        hv=nz(hx) if k>1e-6 else p_;hv=nz(hv-df*(hv@df));ng=nz(cruz3(df,nz(Rc.apply(pol)))*-1)   # plano do braco quase esticado: usa o cotovelo natural
+        ng=ng if ng@hv>0 or k<1e-6 else -ng;q_=nz(hv*k+nz(ng-df*(ng@df))*(1-k));Q[fo]=R.from_rotvec(df*atan2(float(cruz3(p_,q_)@df),float(p_@q_)))*Q[fo]
+        mole=lambda v,m:m*np.tanh(v/m)
+        if s=='R':   # a mao tenta apontar o cajado para DJ dentro do que um braco faz; o cajado segue a mao
+            s_=Q[fo].apply(D0);p_,q_=s_-df*(s_@df),DJ-df*(DJ@df);tw=atan2(float(cruz3(p_,q_)@df),float(p_@q_));tw=(tw+pi+TC)%(2*pi)-pi-TC;tw=mole(tw,np.radians(GMAX));Qh=R.from_rotvec(df*tw)*Q[fo];Q[fo]=R.from_rotvec(df*tw*.6)*Q[fo]
+            dob=swing(Qh.apply(D0),DJ).as_rotvec();m_=float(np.linalg.norm(dob));lim=np.radians(PMAX);dob=dob*(mole(m_,lim)/m_) if m_>1e-6 else dob;Q[ha]=R.from_rotvec(dob)*Qh;nota('punho',np.degrees(min(m_,lim)));nota('giro',abs(np.degrees(tw)))
+            nota('desvio',np.degrees(np.arccos(np.clip(Q[ha].apply(D0)@DJ,-1,1))))
+        else:tw=mole(np.radians(P['tL'][0]),np.radians(GMAX));Q[fo]=Q[fo]*R.from_rotvec(ax*tw*.6);g_=E3(P['gL']).as_rotvec();m_=float(np.linalg.norm(g_));lim=np.radians(PMAX);g_=g_*(mole(m_,lim)/m_) if m_>1e-6 else g_;Q[ha]=Q[fo]*R.from_rotvec(ax*tw*.4)*R.from_rotvec(g_)
     X['Staff']=pl('Staff','Hand.R');Q['Staff']=Q['Hand.R']
     for j,k in enumerate(DEDOS):   # dedos: fecham em volta do eixo da palma, um pouco atrasados entre si
         a=P['dd'][0]*(1+.10*j)+P['wd'][0]*sin(P['wd'][1]-j*.9);sp=P['ds'][0]*(1.5-j)*-.67
@@ -51,10 +55,10 @@ def solve(P,t=0,N=1):
         t_,sn,ft=['%s.%s'%(k,s) for k in('Thigh','Shin','Foot')];f,fr=A(P['f'+s]),P[f'f{s}r'];X[t_]=pl(t_,'Hips');yaw=E3((0,0,fr[1]));d=DS[s];rp=R.from_rotvec(cruz3(d,[0,0,-1.])*np.radians(fr[0]))
         Qf=yaw*rp;c0=H[ft]*[1,1,0];gp=lambda p:c0+yaw.apply(p-c0);bl=c0+d*.070;ank=root+f+gp(bl)+Qf.apply(H[ft]-bl)
         if lf>1e-4:pc=X['Hips']+Q['Hips'].apply(H[ft]-H['Hips']);ank=ank*(1-lf)+pc*lf;Qf=sl(Qf,Q['Hips']*rp,lf)
-        fz=(ank+Qf.apply(FP[s]))[:,2].min()-root[2]-.030*lf;ank=ank+A([0,0,max(-fz,0)])
-        if s=='R' and P['kR'][0]>1e-4:
-            w_=P['kR'][0];ank=ank*(1-w_)+(root+A(P['kR'][1:4]))*w_;Qf=sl(Qf,Q['Hips']*R.from_rotvec(cruz3(d,[0,0,-1.])*np.radians(P['kR'][4])),w_)
-        kn,an,er=ik(X[t_],ank,ln(t_,sn),ln(sn,ft),Q['Hips'].apply([.12-P['jo'][0] if s=='L' else -.12+P['jo'][1],-1.,0]));nota('perna'+s,er);Q[t_]=Q['Hips']*swing(H[sn]-H[t_],Q['Hips'].inv().apply(kn-X[t_]));X[sn]=kn;Q[sn]=Q[t_]*swing(H[ft]-H[sn],Q[t_].inv().apply(ank-kn));X[ft]=ank;Q[ft]=Qf
+        fz=(ank+Qf.apply(FP[s]))[:,2].min()-root[2]-.010*lf;ank=ank+A([0,0,max(-fz,0)])-A([0,0,max(fz,0)])*(lf>1e-4)
+        if P['k'+s][0]>1e-4:
+            w_=P['k'+s][0];ank=ank*(1-w_)+(root+A(P['k'+s][1:4]))*w_;Qf=sl(Qf,Q['Hips']*R.from_rotvec(cruz3(d,[0,0,-1.])*np.radians(P['k'+s][4])),w_)
+        kn,an,er=ik(X[t_],ank,ln(t_,sn),ln(sn,ft),Q['Hips'].apply([.12-P['jo'][0] if s=='L' else -.12+P['jo'][1],-1.,0]));nota('perna'+s,er);Q[t_]=Q['Hips']*swing(H[sn]-H[t_],Q['Hips'].inv().apply(kn-X[t_]));X[sn]=kn;ank=an if P['k'+s][0]>1e-4 else ank;Q[sn]=Q[t_]*swing(H[ft]-H[sn],Q[t_].inv().apply(ank-kn));X[ft]=ank;Q[ft]=Qf
         dK[s]=kn-(X['Hips']+Q['Hips'].apply(H[sn]-H['Hips']))
     # saia: cai pela gravidade, a coxa que sobe leva o pano junto, e a barra nao passa do chao
     ciclo=max(1,round(N/60));yw=E3((0,0,P['hr'][2]));gv=.55*(1-lf);w=P['wv'][0];fase=2*pi*ciclo*t/N

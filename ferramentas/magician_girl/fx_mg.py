@@ -1,21 +1,29 @@
-# ataque (criacao nossa): a ponta do cajado deixa uma fita de luz que sobe em volta dela enquanto gira; a luz se junta no alto, sai como uma esfera rosa com coracoes em orbita e abre no alvo como uma flor de petalas em coracao
+# ataque (criacao nossa): uma bola rosa com rachaduras pretas cresce na ponta do cajado, com arcos pretos estalando em volta; voa com duas fitas, uma rosa e uma preta, e estoura de leve no alvo
 esc=escudo(SH,SHY)
-O0,O1=(1.,.60,.12),(1.,.97,.80);L0,L1=(1.,.16,.50),(1.,.74,.88);T0,T1=(.10,.62,.82),(.80,1.,1.)   # dourado, rosa e azul, as cores que ja estao no modelo
-aa=np.arctan2(yy,xx);_v=(rr*2.6-aa/(2*pi))%1;ESP=np.clip(np.exp(-((_v-.5)/.17)**2)*np.clip(rr/.10,0,1)*np.clip((1-rr)/.18,0,1)+.8*np.exp(-(rr/.13)**2),0,1)
-u_=np.linspace(-1,1,64)[None];v_=np.linspace(0,1,128)[:,None]
-FAIXA=np.clip(np.exp(-(u_/.16)**2)+.45*np.exp(-(u_/.42)**2),0,1)*np.clip((1-abs(u_))/.25,0,1)*np.ones((8,1))
-larg=np.sin(pi*np.clip(v_*.93,0,1)**1.15)**.75*.88+1e-3;pt=np.clip((larg-abs(u_))/.12,0,1)*np.clip((1-.20*np.exp(-(abs(u_)/.16)**1.5)-v_)/.035,0,1);PET=pt*(.35+.65*np.clip(1-v_*.75,0,1))+pt*.35*np.exp(-(u_/.07)**2)+.55*np.exp(-((abs(u_)-larg+.10)/.05)**2)*pt;PET*=np.clip(v_/.05,0,1)
-_hx,_hy=xx*1.25,yy*1.25+.12;_h=(_hx**2+_hy**2-.52)**3-_hx**2*_hy**3*1.35;CORA=np.clip(-_h/.045,0,1);CORA=CORA*(.55+.45*np.clip(1-np.hypot(xx+.18,yy-.22)/.75,0,1))
-ORBE=np.clip(np.exp(-(rr/.52)**4)*(.55+.45*np.exp(-(np.hypot(xx+.12,yy-.14)/.26)**2))+.55*np.exp(-((rr-.60)/.07)**2),0,1)*fd
-IB=tex('fx_orbe',ORBE,L0,(1.,.90,.96))
-IG=tex('fx_brilho',BRILHO,O0,O1);IV=tex('fx_halo',BRILHO,L0,L1);IE=tex('fx_voluta',ESP,L0,L1);IF=tex('fx_faixa',FAIXA,L0,L1);IH=tex('fx_faixao',FAIXA,O0,O1);IO=tex('fx_onda',ONDA,O0,O1);IW=tex('fx_ondaz',ONDA,T0,T1);IP=tex('fx_petala',np.clip(PET,0,1),L0,L1);IS=tex('fx_clarao',CLARAO,O0,O1)
-MG,MV,ME,MF,MH,MO,MW,MP,MS=mat('fx_brilho',IG,st=1.5),mat('fx_halo',IV,st=1.3),mat('fx_voluta',IE,st=1.9),mat('fx_faixa',IF,st=1.9),mat('fx_faixao',IH,st=1.8),mat('fx_onda',IO,st=1.3),mat('fx_ondaz',IW,st=1.3),mat('fx_petala',IP,st=1.5),mat('fx_clarao',IS,st=1.8)
-MC,MB=mat('fx_coracao',None,(1.,.22,.50),1.5),mat('fx_orbe',IB,st=1.5)
-MA=mat('fx_floco',None,(1.,.34,.62),2.1);MD=mat('fx_floco2',None,(1.,.78,.30),2.2);P3=[(X_,Z_),(X_,Y_),(Y_,Z_)]
-rng=np.random.default_rng(8);ALVO=A([0,-2.30,.42]);CHN=ALVO*[1,1,0];VOO=10.;NT=R1A-R0A;NH=9;NG=20;NP_=6;NQ=5;NK=9
-def ponta(f):q=solve(CL['Attack'][0](f),f,NA);return q[1]['Staff']+q[0]['Staff'].apply(CAB-H['Staff'])+A([0,-.012,0])
-RIS=[ponta(f) for f in range(R0A,R1A+1)];CV=A([EIXO[0],EIXO[1],.62]);SAI=ponta(FIRE)+A([0,-.07,0]);print('voluta',CV.round(3),'raio',round(float(np.ptp(A(RIS)[:,0])/2),3),'sai de',SAI.round(3))
-CAM=lambda k:SAI+(ALVO-SAI)*k+A([0,0,.07*sin(pi*k)])
+L0,L1=(.86,.06,.52),(1.,.80,.95);K0,K1=(.010,.002,.014),(.055,.010,.060)   # rosa forte e preto arroxeado
+u_=np.linspace(-1,1,64)[None]
+FAIXA=np.clip(np.exp(-(u_/.16)**2)+.45*np.exp(-(u_/.42)**2),0,1)*np.clip((1-abs(u_))/.25,0,1)*np.ones((8,1));FAIXAK=np.clip((1-abs(u_)/.55)/.25,0,1)*np.ones((8,1))
+rng=np.random.default_rng(8)
+def pele(h=128,w=256):   # textura da bola: miolo rosa claro, veios pretos (bordas de celulas) e uma sombra roxa em volta deles
+    la=(np.arange(h)+.5)/h*pi;lo=(np.arange(w)+.5)/w*2*pi;d=np.stack([np.sin(la)[:,None]*np.cos(lo),np.sin(la)[:,None]*np.sin(lo),np.cos(la)[:,None]*np.ones(w)],-1)
+    s=rng.normal(size=(15,3));s/=np.linalg.norm(s,axis=1)[:,None];e=np.arccos(np.clip(d@s.T,-1,1));e.sort(-1);b=e[...,1]-e[...,0]+.035*np.sin(d[...,0]*19+3*d[...,2])*np.sin(d[...,1]*17)
+    k=np.clip((.085-b)/.045,0,1);m=np.clip((.30-b)/.25,0,1);p=np.ones((h,w,4));q=A([1.,.62,.88])*(1-m[...,None])+A([.80,.05,.46])*m[...,None];p[...,:3]=q*(1-k[...,None])+A([.012,.002,.016])*k[...,None];return img('fx_bola',p)
+def raios(n=9,sd=4):   # coroa de espinhos tortos
+    r_=np.random.default_rng(sd);o_=np.zeros_like(xx)
+    for i in range(n):
+        a=i*2*pi/n+r_.uniform(-.2,.2);tm=r_.uniform(.62,.95);x_=xx*cos(a)+yy*sin(a);y_=-xx*sin(a)+yy*cos(a)+.050*np.interp((x_*9+i)%2,[0,1,2],[-1,1,-1]);o_=np.maximum(o_,np.clip((.055*(1-x_/tm)-abs(y_))/.018,0,1)*(x_>.30)*(x_<tm))
+    return o_
+IG=tex('fx_brilho',BRILHO,L0,L1);IF=tex('fx_faixa',FAIXA,L0,L1);IK=tex('fx_faixak',FAIXAK,K0,K1);IR=tex('fx_raio',raios(),K0,K1);IO=tex('fx_onda',ONDA,L0,L1);IS=tex('fx_clarao',CLARAO,L0,(1.,.93,.98));_g=np.linspace(0,1,64)[:,None,None];_p=np.ones((64,8,4));_p[...,:3]=A([.42,.04,.30])*(1-_g)**1.3+A([.020,.003,.024])*(1-(1-_g)**1.3);IU=img('fx_fumo',_p);IP=pele()
+MG,MF,MK,MR,MO,MS,MU=mat('fx_brilho',IG,st=1.5),mat('fx_faixa',IF,st=1.8),mat('fx_faixak',IK,st=1.),mat('fx_raio',IR,st=1.),mat('fx_onda',IO,st=1.4),mat('fx_clarao',IS,st=1.8),mat('fx_fumo',IU,st=1.)
+MB=mat('fx_bola',IP,st=1.35);_n=MB.node_tree;[_n.links.remove(l) for l in list(_n.links) if l.to_socket.name=='Alpha'];MB.surface_render_method='DITHERED';_n=MU.node_tree;[_n.links.remove(l) for l in list(_n.links) if l.to_socket.name=='Alpha'];MU.surface_render_method='DITHERED'
+MA=mat('fx_floco',None,(1.,.30,.64),2.);MD=mat('fx_caco',None,(.016,.003,.020),1.);P3=[(X_,Z_),(X_,Y_),(Y_,Z_)]
+ALVO=A([0,-2.30,.42]);CHN=ALVO*[1,1,0];VOO=10.;CRG=17;NH=9;NG=22;NU=6;NA_=6
+def ponta(f):q=solve(CL['Attack'][0](f),f,NA);return q[1]['Staff']+q[0]['Staff'].apply(CAB-H['Staff'])
+SAI=ponta(FIRE)+A([0,-.13,.02]);print('sai de',SAI.round(3))
+CAM=lambda k:SAI+(ALVO-SAI)*k+A([0,0,.05*sin(pi*k)])
+def esfera(r,n=14,m=9):
+    v=[[r*sin(pi*j/m)*cos(2*pi*i/n),r*sin(pi*j/m)*sin(2*pi*i/n),r*cos(pi*j/m)] for j in range(m+1) for i in range(n+1)];w=n+1
+    f_=[(j*w+i,(j+1)*w+i,(j+1)*w+i+1,j*w+i+1) for j in range(m) for i in range(n)];return v,f_,[(i/n,j/m) for j in range(m+1) for i in range(n+1)]
 def tira(pts,w):   # fita de um trecho, com duas laminas cruzadas; devolve centro e malha
     P=A(pts);c=P.mean(0);v=[];f=[];uv=[]
     for modo in(0,1):
@@ -24,91 +32,74 @@ def tira(pts,w):   # fita de um trecho, com duas laminas cruzadas; devolve centr
             t=nz(P[min(i+1,len(P)-1)]-P[max(i-1,0)]);n_=cruz3(t,[0,1.,0]);n_=nz(n_) if np.linalg.norm(n_)>.2 else A([1.,0,0]);n_=n_ if modo==0 else nz(cruz3(t,n_));v+=[p-c-n_*w,p-c+n_*w];uv+=[(0,.5),(1,.5)]
         f+=[(k+2*i,k+2*i+1,k+2*i+3,k+2*i+2) for i in range(len(P)-1)]
     return c,(v,f,uv)
-spl=PC(np.arange(len(RIS)),A(RIS))
-for i in range(NT):c,g_=tira([spl(np.clip(i+q,0,NT)) for q in(-.05,.2,.4,.6,.8,1.05)],.034);add(f'fx_risco{i:02d}',g_,MF,c)
-def helice(k,j):a=k*2*pi*1.6+pi*j;r=.05+.09*k;return CAM(k)+A([cos(a)*r,0,sin(a)*r])
-for j,(nm_,m_) in enumerate((('fx_fitar',MF),('fx_fitao',MH))):
-    for i in range(NH):c,g_=tira([helice((i+q)/NH*.97,j) for q in(-.03,.25,.5,.75,1.03)],.044);add(f'{nm_}{i}',g_,m_,c)
-def disco(r):   # voluta com um pouco de fundo: duas laminas inclinadas, para nao sumir de lado
-    V_=[];F_=[];U_=[]
-    for g in(0,62,-62):
-        v,f,uv=quads(r*(1 if g==0 else .72),[(X_,Z_)]);k=len(V_);q=R.from_rotvec([0,0,np.radians(g)]);V_+=[q.apply(p) for p in v];F_+=[tuple(j+k for j in x) for x in f];U_+=uv
-    return V_,F_,U_
-add('fx_orbe0',quads(.17,P3),MB,SAI);add('fx_orbe1',quads(.10,P3),MB,SAI);add('fx_voluta0',disco(.27),ME,SAI);add('fx_voluta1',quads(.5,[(X_,Y_)]),ME,CHN);add('fx_voluta2',disco(.34),ME,ALVO)
-add('fx_carga',quads(.13,P3),MG);add('fx_brilho0',quads(.20,P3),MG,SAI);add('fx_brilho1',quads(.34,P3),MG,ALVO);add('fx_halo0',quads(.30,P3),MV,SAI);add('fx_halo1',quads(.46,P3),MV,ALVO)
-add('fx_clarao0',quads(.32,P3),MS,SAI);add('fx_clarao1',quads(.46,P3),MS,ALVO)
-add('fx_onda0',quads(.5,[(X_,Z_)]),MO,SAI);add('fx_onda1',quads(.5,[(X_,Y_)]),MO,CHN);add('fx_ondaz0',quads(.5,[(X_,Y_)]),MW,CHN)
-def petala(h=.60,w=.21,n=8):   # petala que nasce no chao e se curva para fora (+x)
-    v=[];f=[];uv=[]
-    for i in range(n+1):
-        k=i/n;p=A([.20*k**2.2,0,h*(k-.18*k**3)]);v+=[p-A([0,w,0]),p+A([0,w,0])];uv+=[(0,k),(1,k)]
-    return v,[(2*i,2*i+1,2*i+3,2*i+2) for i in range(n)],uv
-for i in range(NP_):add(f'fx_petala{i}',petala(),MP,CHN)
-for i in range(NQ):add(f'fx_petalb{i}',petala(.46,.15),MP,CHN)
-def coracao(r=.062,n=18):   # coracao fofo, solido, para se ver de qualquer lado
-    v=[[0,-.36*r,.12*r],[0,.36*r,.12*r]];f_=[]
-    for i in range(n):a=2*pi*i/n;v.append([r*sin(a)**3,0,r*(13*cos(a)-5*cos(2*a)-2*cos(3*a)-cos(4*a))/16])
-    k=len(v)
-    for i in range(n):x,_,z=v[2+i];v+=[[x*.62,-.27*r,.12*r+(z-.12*r)*.62],[x*.62,.27*r,.12*r+(z-.12*r)*.62]]
-    for i in range(n):
-        j=(i+1)%n;a,b=2+i,2+j;c,d=k+2*i,k+2*j;f_+=[(a,b,d,c),(b,a,c+1,d+1),(0,c,d),(1,d+1,c+1)]
+def helice(k,j):a=k*2*pi*1.5+pi*j;r=.03+.07*k;return CAM(k)+A([cos(a)*r,0,sin(a)*r])
+for j,(nm_,m_,l_) in enumerate((('fx_fitar',MF,.050),('fx_fitak',MK,.034))):
+    for i in range(NH):c,g_=tira([helice((i+q)/NH*.97,j) for q in(-.03,.25,.5,.75,1.03)],l_);add(f'{nm_}{i}',g_,m_,c)
+def arco(i):   # raio preto em zigue-zague que sai da bola, dobra e volta para perto dela
+    r_=np.random.default_rng(40+i);p=[A([.075,0,0])]
+    for k in range(1,6):u=k/5;p.append(A([.085+.105*sin(pi*u*.8)+(-1)**k*.014,(-1)**k*.024+r_.uniform(-.008,.008),-.02+.16*u]))
+    v=[];f_=[]
+    for m_ in(0,1):
+        k=len(v)
+        for j,q in enumerate(p):w=.0085*(1-j/5.6);d=A([0,w,0]) if m_ else A([w,0,w*.4]);v+=[q-d,q+d]
+        f_+=[(k+2*j,k+2*j+1,k+2*j+3,k+2*j+2) for j in range(5)]
     return v,f_,None
-CORAC=coracao()
-for i in range(NK):add(f'fx_coracao{i}',CORAC,MC,SAI)
+R_=.095
+add('fx_bola0',esfera(R_),MB,SAI);add('fx_bola1',esfera(R_),MB,SAI)
+add('fx_brilho0',quads(.27,P3),MG,SAI);add('fx_brilho1',quads(.40,P3),MG,ALVO);add('fx_brilho2',quads(.27,P3),MG,SAI);add('fx_raio0',quads(.25,P3),MR,SAI);add('fx_raio1',quads(.42,P3),MR,ALVO);add('fx_raio2',quads(.25,P3),MR,SAI)
+add('fx_clarao0',quads(.30,P3),MS,SAI);add('fx_clarao1',quads(.38,P3),MS,ALVO);add('fx_onda0',quads(.5,[(X_,Z_)]),MO,SAI);add('fx_onda1',quads(.5,[(X_,Y_)]),MO,CHN);add('fx_onda2',quads(.5,[(X_,Z_)]),MO,ALVO)
+def fofo(i):   # bolota de fumaca: esfera com calombos, clara em cima e preta embaixo
+    v,f_,uv=esfera(.105,9,6);v=A(v);u=v/.105;v=v*(1+.13*np.sin(u[:,0]*4+i)*np.cos(u[:,2]*5+i*2)+.08*np.sin(u[:,1]*6+i*3))[:,None];w=10
+    for j in range(7):v[j*w+9]=v[j*w]
+    return v.tolist(),f_,uv
+for i in range(NU):add(f'fx_fumo{i}',fofo(i),MU,ALVO)
+for i in range(NA_):add(f'fx_caco_arco{i}',arco(i),MD,SAI)
 FL=([[.013,0,0],[-.013,0,0],[0,.004,0],[0,-.004,0],[0,0,.020],[0,0,-.012]],[(0,2,4),(2,1,4),(1,3,4),(3,0,4),(2,0,5),(1,2,5),(3,1,5),(0,3,5)],None)
-for i in range(NG):add(('fx_floco%02d' if i%3 else 'fx_glint%02d')%i,FL,MA if i%3 else MD)
-FN=[('fx_floco%02d' if i%3 else 'fx_glint%02d')%i for i in range(NG)]
-H0=monta_fx((('FX_Risco','fx_risco',MF),('FX_FitaRosa','fx_fitar',MF),('FX_FitaOuro','fx_fitao',MH),('FX_Voluta','fx_voluta',ME),('FX_Carga','fx_carga',MG),('FX_Brilho','fx_brilho',MG),('FX_Halo','fx_halo',MV),('FX_Clarao','fx_clarao',MS),('FX_Onda','fx_onda0',MO),('FX_Onda2','fx_onda1',MO),('FX_OndaZ','fx_ondaz',MW),('FX_Petala','fx_petala',MP),('FX_PetalaB','fx_petalb',MP),('FX_Orbe','fx_orbe',MB),('FX_Coracao','fx_coracao',MC),('FX_Floco','fx_floco',MA),('FX_Glint','fx_glint',MD)),esc,SHY)
+FN=[('fx_floco%02d' if i%2 else 'fx_caco%02d')%i for i in range(NG)]
+for i in range(NG):add(FN[i],FL,MA if i%2 else MD)
+H0=monta_fx((('FX_Bola','fx_bola',MB),('FX_FitaRosa','fx_fitar',MF),('FX_FitaPreta','fx_fitak',MK),('FX_Brilho','fx_brilho',MG),('FX_Raio','fx_raio',MR),('FX_Clarao','fx_clarao',MS),('FX_Onda','fx_onda',MO),('FX_Fumo','fx_fumo',MU),('FX_Caco','fx_caco',MD),('FX_Floco','fx_floco',MA)),esc,SHY)
+for q in('FX_Fumo','FX_Bola'):bpy.data.objects[q].data.polygons.foreach_set('use_smooth',[True]*len(bpy.data.objects[q].data.polygons))
 dirs=rng.normal(size=(NG,3));dirs[:,1]=-abs(dirs[:,1]);dirs[:,2]=abs(dirs[:,2])*.9+.2;dirs/=np.linalg.norm(dirs,axis=1)[:,None];spd=rng.uniform(.8,1.6,NG);FF=rng.uniform(0,6.28,NG)
+dz=rng.normal(size=(NG,3));dz/=np.linalg.norm(dz,axis=1)[:,None];ROT=[R.from_rotvec(v) for v in rng.normal(size=(NA_*12,3))*2.]
 gira=lambda f,i:R.from_rotvec([f*.30+FF[i],0,0])*R.from_rotvec([0,0,f*.22+FF[i]*2])
 def fx_cru(clip,f,Q,X):
     r={q:(H0[q],I,(.001 if q=='fx_shield' else .0001,)*3) for q in H0};fx_escudo(r,H0,clip,f);t3=lambda e:(max(e,.0001),)*3
     if clip=='Attack':
-        c=X['Staff']+Q['Staff'].apply(CAB-H['Staff']);t=f-FIRE
-        if R0A<=f<FIRE:   # brilho na ponta que gira; no alto vira uma esfera rosa que cresce
-            k=min((f-R0A+1)/5,1);r['fx_carga']=(c+A([0,-.01,0]),R.from_rotvec([0,f*.3,0]),t3((.55+.75*sm((f-22)/12))*k*(1+.08*sin(f*2.2))))
-            q=sm((f-23)/10.)
-            if q>0:r['fx_orbe1']=(c,R.from_rotvec([0,f*.12,0]),t3(1.15*q*(1+.05*sin(f*1.7))));r['fx_halo0']=(c,I,t3(.72*q))
-            for i in range(5):   # coracoes chegam girando em volta da ponta
-                w=sm((f-22-i*1.1)/6.)
-                if w>0:a=i*2*pi/5+f*.33;d=.30*(1-w)+.135;r[f'fx_coracao{i}']=(c+A([d*cos(a),d*sin(a),.045*sin(a*2+i)]),R.from_rotvec([0,0,a+pi/2]),t3(.80*w))
-        for i in range(NT):   # a fita sobe em volta dela, segue girando de leve e corre para a ponta do cajado no alto
-            q=f-R0A-i
-            if q>=1 and f<=FIRE-1:
-                k=sm((f-25-i*.10)/7.);p=H0[f'fx_risco{i:02d}'];G=R.from_rotvec([0,0,.05*q+1.6*k]);r[f'fx_risco{i:02d}']=(EIXO+G.apply(p-EIXO)*(1-k)+(c-EIXO)*k,G,t3((1.15 if q==1 else 1.)*(1-.93*k)))
-        for i in range(12):   # flocos que se soltam da fita
-            u=(f-R0A-1-i*1.5)/12.
-            if 0<u<1 and f<FIRE:p=RIS[min(1+int(i*1.5),NT)];e_=nz((p-EIXO)*[1,1,0]);r[FN[i]]=(p+e_*.10*u+A([0,0,.05*u-.16*u*u]),gira(f,i),t3(.95*min(1,u*5,(1-u)*4)))
+        c=X['Staff']+Q['Staff'].apply(CAB-H['Staff']);t=f-FIRE;h=t/VOO
+        def arcos(p,e,n):   # cada arco estala por 3 quadros e reaparece noutro angulo
+            for i in range(n):
+                g=(f+i*2)//3;w=(f+i*2)%3
+                if w<2 or i%3==0:r[f'fx_caco_arco{i}']=(p,ROT[(g*5+i*7)%len(ROT)],t3(e*(1.,1.12,.8)[w]))
+        if CRG<=f<FIRE:   # a bola cresce logo acima da ponta do cajado e treme um pouco
+            k=sm((f-CRG)/13.);d=nz(Q['Staff'].apply(D0))*(.050+.075*k);p=c+d;p=p+(SAI-p)*sm((f-FIRE+3)/3.)*.6;e=k*(1+.045*sin(f*2.3))
+            if k>0:
+                r['fx_bola1']=(p,R.from_rotvec([0,f*.16,0])*R.from_rotvec([f*.11,0,0]),t3(e));r['fx_brilho2']=(p,I,t3(.95*e));r['fx_raio2']=(p,R.from_rotvec([0,-f*.20,0]),t3(.85*e*(1+.10*sin(f*3.1))))
+                if k>.25:arcos(p,.95*e,4)
+            for i in range(NG):   # cacos pretos e flocos rosa sao puxados para dentro da bola
+                u=(f-CRG-i*.62)/8.
+                if 0<u<1:s_=(1-u)**1.4;r[FN[i]]=(p+R.from_rotvec([0,0,u*1.8]).apply(dz[i])*(.07+.25*s_),gira(f,i),t3(1.05*min(1,u*5,(1-u)*5)))
         if t>=0:
-            h=t/VOO
-            if h<1:e=.60+.75*h**.7;r['fx_orbe0']=(CAM(h),R.from_rotvec([0,-t*.2,0]),t3(.72*e+.10));r['fx_voluta0']=(CAM(h),R.from_rotvec([0,-t*.62,0]),t3(.95*e));r['fx_halo0']=(CAM(h)+A([0,.05,0]),I,t3(.75*e));r['fx_brilho0']=(CAM(h),I,t3(.62*e))
-            for i in range(NK):   # em orbita na esfera; no alvo sobem flutuando
-                a=i*2*pi/5+t*.70
-                if t<VOO and i<5:d=.15+.13*(1-(1-h)**2);r[f'fx_coracao{i}']=(CAM(h)+A([d*cos(a),.06*sin(a*2),d*sin(a)]),R.from_rotvec([0,.25*sin(a),0]),t3(.95+.35*h))
-                w=(t-VOO-1-i*.9)/24.
-                if t>=VOO and 0<=w<1:a=i*2.4+.6*w;d=.12+.34*(1-(1-w)**2);r[f'fx_coracao{i}']=(CHN+A([d*cos(a),d*sin(a)*.7-.04,.34+.72*w**.8*(.75+.25*(i%3)/2)]),R.from_rotvec([0,.35*sin(w*7+i),0]),t3((1.55-.25*(i%3))*min(1,w*7)*min(1,(1-w)/.35)))
+            if h<1:
+                p=CAM(h);e=1.+.30*h;r['fx_bola0']=(p,R.from_rotvec([t*.55,0,0])*R.from_rotvec([0,t*.25,0]),t3(e));r['fx_brilho0']=(p+A([0,.03,0]),I,t3(1.05*e));r['fx_raio0']=(p,R.from_rotvec([0,-t*.45,0]),t3(e*(1+.10*sin(t*3.1))));arcos(p,1.1*e,NA_)
             for i in range(NH):
                 q=t-(i+.6)/NH*VOO
-                if 0<q<10:
-                    for nm in('fx_fitar','fx_fitao'):r[f'{nm}{i}']=(H0[f'{nm}{i}'],I,(lambda e:(max(e,.0001),max(min(q*1.3,1)*(1. if q<9 else .0001),.0001),max(e,.0001)))(min(q*1.3,1)*(1-q/10)**.7))
-            if t<=6:r['fx_clarao0']=(SAI,R.from_rotvec([0,.18*t,0]),t3([1.,1.3,1.05,.75,.48,.26,.1][t]))
-            for nm,p,t0,g,d,pl in(('fx_onda0',SAI,0,.72,9,0),('fx_onda1',CHN+A([0,0,.012]),10,1.7,15,1),('fx_ondaz0',CHN+A([0,0,.020]),14,1.25,16,1)):
+                if 0<q<6:
+                    for nm in('fx_fitar','fx_fitak'):r[f'{nm}{i}']=(H0[f'{nm}{i}'],I,(lambda e:(max(e,.0001),max(min(q*1.3,1)*(1. if q<5 else .0001),.0001),max(e,.0001)))(min(q*1.3,1)*(1-q/6)**.45))
+            if t<=5:r['fx_clarao0']=(SAI,R.from_rotvec([0,.18*t,0]),t3([1.,1.2,.9,.55,.28,.1][t]))
+            for nm,p,t0,g,d,pl in(('fx_onda0',SAI,0,.60,8,0),('fx_onda1',CHN+A([0,0,.012]),11,1.25,13,1),('fx_onda2',ALVO,10,.95,9,0)):
                 u=(t-t0)/d
                 if 0<=u<1:s_=g*(.15+.85*(1-(1-u)**2));s_*=1 if u<.6 else max((1-u)/.4,.001);r[nm]=(p,I,(s_,s_,1) if pl else (s_,1,s_))
             q=t-VOO
-            if 0<=q<=9:r['fx_clarao1']=(ALVO,R.from_rotvec([0,.16*q,0]),t3([1.1,1.55,1.4,1.1,.8,.55,.36,.2,.1,.04][int(q)]));r['fx_brilho1']=(ALVO,I,t3([1.,1.3,1.2,1.,.8,.6,.42,.26,.13,.05][int(q)]));r['fx_halo1']=(ALVO,I,t3([.7,1.,1.1,1.,.85,.68,.5,.33,.18,.07][int(q)]))
-            if 0<=q<8:u=q/8;r['fx_voluta2']=(ALVO,R.from_rotvec([0,-(6.2+q*.45),0]),t3((.95+.75*u)*(1-u**2.5)))
-            if 1<=q<24:u=(q-1)/23;r['fx_voluta1']=(CHN+A([0,0,.030]),R.from_rotvec([0,0,-q*.13]),(lambda e:(e,e,1))(max(1.45*(1-(1-min(u*2.2,1))**2)*min(1,(1-u)/.35),.001)))
-            for i in range(NP_):   # a flor: petalas sobem fechadas, abrem e murcham
-                w=(q-1-(i%3)*.8)/22.
-                if 0<w<1:cr=1-(1-min(w/.28,1))**2;ab=sm((w-.10)/.45);e=cr*min(1,(1-w)/.30)**.8;a=i*2*pi/NP_+.35+.5*ab;r[f'fx_petala{i}']=(CHN+A([cos(a),sin(a),0])*.05*ab+A([0,0,.004]),R.from_rotvec([0,0,a])*R.from_rotvec([0,np.radians(-14+62*ab),0]),t3(e*1.12))
-            for i in range(NQ):   # petalas de dentro, mais fechadas
-                w=(q-3-(i%2)*.8)/21.
-                if 0<w<1:cr=1-(1-min(w/.28,1))**2;ab=sm((w-.12)/.5);e=cr*min(1,(1-w)/.30)**.8;a=i*2*pi/NQ+.9+.5*ab;r[f'fx_petalb{i}']=(CHN+A([cos(a),sin(a),0])*.03*ab+A([0,0,.012]),R.from_rotvec([0,0,a])*R.from_rotvec([0,np.radians(-14+34*ab),0]),t3(e*1.08))
+            if 0<=q<=7:r['fx_clarao1']=(ALVO,R.from_rotvec([0,.16*q,0]),t3([1.1,1.45,1.2,.85,.52,.28,.12,.04][int(q)]))
+            if 0<=q<=9:r['fx_brilho1']=(ALVO,I,t3([.8,1.15,1.2,1.05,.85,.64,.45,.28,.14,.05][int(q)]))
+            if 0<=q<8:u=q/8;r['fx_raio1']=(ALVO,R.from_rotvec([0,.09*q,0]),t3((.55+.75*(1-(1-u)**2))*(1-u**3)))
+            for i in range(NU):   # fumaca escura: abre, sobe um pouco e some encolhendo
+                w=(q-1-(i%3)*.7)/18.
+                if 0<w<1:a=i*2*pi/NU+.3;k=1-(1-w)**2.4;r[f'fx_fumo{i}']=(ALVO+A([cos(a)*.24*k,sin(a)*.20*k,(-.10+.11*(i%3))*k+.20*w]),R.from_rotvec([0,0,a+w*.8]),t3((1.25-.18*(i%3))*min(1,w*7)*(.55+.55*k)*min(1,(1-w)/.55)))
             if q>=0:
-                for i in range(NG):   # flocos sobem em roda e caem
-                    w=(q-i*.30)/17.
-                    if 0<w<1:a=i*2.4+w*2.6;d=.06+.46*(1-(1-w)**2);r[FN[i]]=(CHN+A([d*cos(a),d*sin(a),.30+(.75+.35*(i%4)/3)*w*(1.25-w)*1.6-.22*w*w]),gira(f,i),t3(1.35*min(1,w*6,(1-w)*3)))
+                for i in range(NG):   # cacos pretos e flocos rosa saltam e caem
+                    w=(q-.3)/(13.+5*(i%4)/3);z=q/FPS
+                    if 0<w<1:v=dz[i]*[1,1,.7]*spd[i]*1.15+A([0,0,.75]);p=ALVO+v*z*(1-z*.5)+A([0,0,-1.6])*z*z;p[2]=max(p[2],.012);r[FN[i]]=(p,gira(f*1.5,i),t3((1.9 if i%2==0 else 1.4)*min(1,(1-w)*2.2)))
     if clip in('Damage','Destroy'):
         c=A([.02,-.15,.56])
         for i in range(12):
