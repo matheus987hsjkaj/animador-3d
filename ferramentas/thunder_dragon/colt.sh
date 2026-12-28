@@ -1,0 +1,5 @@
+# mede cruzamentos do Thunder Dragon: sh colt.sh arquivo.blend (um processo por clipe)
+G='{"cabeca":["Head"],"queixo":["Jaw"],"pesc":["Neck1","Neck2","Neck3","Neck4","Neck5"],"tronco":["Hips","Spine","Chest"],"frente":["Tail01","Tail02","Tail03"],"tras":["Tail05","Tail06","Tail07","Tail08","Tail09"],"cauda":["Tail10","Tail11","Tail12","Tail13","Tail14","Tail15","Tail16"],"asaL":["Wing2.L","Wing3.L","Wing4.L","Wing5.L"],"asaR":["Wing2.R","Wing3.R","Wing4.R","Wing5.R"]}'
+P='[["asaL","asaR"],["asaL","pesc"],["asaR","pesc"],["asaL","tronco"],["asaR","tronco"],["asaL","frente"],["asaR","frente"],["asaL","tras"],["asaR","tras"],["asaL","cauda"],["asaR","cauda"],["asaL","cabeca"],["asaR","cabeca"],["asaL","queixo"],["asaR","queixo"],["cabeca","pesc"],["cabeca","tronco"],["queixo","tronco"],["queixo","pesc"],["tronco","tras"],["frente","tras"],["frente","cauda"],["tras","cauda"],["pesc","tras"]]'
+Y=${PY:-python3}
+for c in ${2:-Idle Defense_Idle Attack Damage Defense Destroy Summon};do $Y col.py $1 Thunder_Dragon "$G" "$P" $c 2>/dev/null | grep COL & done;wait
