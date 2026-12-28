@@ -1,0 +1,2 @@
+G='{"lingua":["Tongue1","Tongue2","Tongue3","Tongue4"],"cabeca":["Head"],"queixo":["Jaw"],"base":["Base","Hips"],"cabo":["Stem2","Stem3"],"testa":["Brow.L","Brow.R"],"bochecha":["Cheek.L","Cheek.R"],"folhas":["Leaf1","Leaf2","Leaf3","Leaf4","Leaf5"],"lados":["Side.L","Side.R","Back"]}'
+P='[["lingua","cabeca"],["lingua","queixo"],["queixo","cabeca"],["queixo","base"],["cabo","cabeca"],["cabo","folhas"],["folhas","cabeca"],["folhas","lados"],["testa","cabeca"],["testa","bochecha"],["bochecha","cabeca"],["lingua","base"]]'
