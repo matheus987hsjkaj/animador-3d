@@ -20,4 +20,4 @@ Todos os arquivos de `fontes/` são CC0 (uso livre, sem crédito obrigatório). 
 | `MachinePowerOff.ogg` | Cough-E | https://opengameart.org/content/machine-shutting-down |
 | `roboticsqueeze.flac` | qubodup | https://opengameart.org/content/quick-drill-fix |
 
-Energia, vento e escudo são sintetizados em `blue_eyes_ultimate.py`. A água e a luz do Kaiser Sea Horse e a eletricidade do Des Feral Imp são sintetizadas em `kaiser_sea_horse.py` e `des_feral_imp.py`. O fogo do Chaos Emperor Dragon é sintetizado em `chaos_emperor_dragon.py`. O fogo e a fumaça do La Jinn são sintetizados em `la_jinn.py`.
+Energia, vento e escudo são sintetizados em `blue_eyes_ultimate.py`. A água e a luz do Kaiser Sea Horse e a eletricidade do Des Feral Imp são sintetizadas em `kaiser_sea_horse.py` e `des_feral_imp.py`. O fogo do Chaos Emperor Dragon é sintetizado em `chaos_emperor_dragon.py`. O fogo e a fumaça do La Jinn são sintetizados em `la_jinn.py`. A eletricidade do Jack's Knight é sintetizada em `jacks_knight.py`.
