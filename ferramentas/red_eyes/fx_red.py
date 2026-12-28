@@ -99,17 +99,17 @@ def fx(clip,f,Q,X):
             for i in range(NF):q=(f*.022*(1+.4*sp1[i])+i/NF)%1;put(f'fx_faisca{i:02d}',A([np.cos(az[i]+q*2)*.70,np.sin(az[i]+q*2)*.70,q*1.2]),I,vida(q)*.9*env(f,18,26,80,88))
     if clip=='Attack':
         T0=FOGO;TI=T0+VOO;G1=GIRO[1]-2;olhos(env(f,8,24,TI+8,TI+28)*(1+.5*env(f,G1,T0-6,T0+2,TI)))
-        ab=env(f,24,T0-8,T0-1,T0+1);ch=np.clip((f-24)/(T0-26),0,1);ondan('fx_anel2',18,16,1.05) if f<60 else ondan('fx_anel2',POUSO,16,.95)
+        ab=env(f,24,T0-8,T0-1,T0+1);ch=np.clip((f-24)/(T0-26),0,1);ondan('fx_anel2',17,16,1.05) if f<60 else ondan('fx_anel2',POUSO,16,.95)
         if f<T0 and ab>0:put('fx_carga',b+d0*.02,E3((f*8,f*6,0)),ab*(.22+.55*ch**1.3)*(1+.09*sin(f*2.3)));put('fx_aura',b+d0*.02,E3((0,f*4,0)),ab*(.35+.75*ch)*(1+.12*sin(f*1.7+1)))
         bt=max(0,1-abs(f-T0-.5)/3.2)
         if bt>0:put('fx_boca',b+d0*.06,swing(UP,d0)*E3((0,0,f*17)),1.45*bt)
         for i in range(2):
             q=((f-G1)/9+i/2)%1
             if G1<=f<T0-3:put(f'fx_puxa{i}',b+d0*.03,swing([0,-1,0],d0)*E3((16*(1-2*i),0,14*(2*i-1))),.62*(1-q)**1.1*np.sin(pi*min(q*1.6+.15,1))**.5*env(f,G1,G1+3,T0-6,T0-3))
-        if 28<=f<G1:   # brasas que ficam no ar pelo caminho da boca durante o giro
+        if 26<=f<G1:   # brasas que ficam no ar pelo caminho da boca durante o giro
             for i in range(NF):
                 k=(f*1+i*5)%15;s0=f-k
-                if s0>=26:put(f'fx_faisca{i:02d}',_boca(clip,s0)+dirs[i]*.05+A([0,0,-.006*k])+dirs[i]*.010*k,E3((i*40,i*70,0)),vida((k+.5)/15)*1.5*min(1,(G1-1-f)/4))
+                if s0>=24:put(f'fx_faisca{i:02d}',_boca(clip,s0)+dirs[i]*.05+A([0,0,-.006*k])+dirs[i]*.010*k,E3((i*40,i*70,0)),vida((k+.5)/15)*1.5*min(1,(G1-1-f)/4))
         if G1<=f<T0-1:
             for i in range(NF):q=((f-G1)/12+i/NF)%1;d=dirs[i]*A([1,-np.sign(dirs[i][1]),1]);put(f'fx_faisca{i:02d}',b+d*.42*(1-q)**1.3,swing(UP,-d),vida(q)*.70*env(f,G1,G1+3,T0-5,T0-1))
         if T0<=f<=TI:

@@ -8,4 +8,4 @@
 - A cabeça nasce virada 39 graus: `RAL` em `anim_red.py` alinha com a frente, e a mandíbula gira no eixo `LAT`.
 - `liso` em `clipes_red.py` tira o para-e-anda entre as poses.
 - As pontas das asas descem até a altura do tronco: não podem cair na regra que prende ao peito (`X<.17` em `pesos_red.py`).
-- Ataque: levanta voo, dá um giro (`gi`, q31 a q62), cospe uma bola de fogo única (q76, acerta no q85) e pousa (q118). O voo (`vo`) move o corpo com o Root parado. Rastro e fitas seguem o peso da bola em `meta.py`. Coreografia e efeitos são criação nossa.
+- Ataque: uma batida de asas (q12 a q23), sobe girando com as asas fechadas em volta do corpo (`CASULO`, `gi` q24 a q55), para no ar, abre as asas e cospe a bola no mesmo golpe (q64, acerta no q73) e pousa (q106). O voo (`vo`) move o corpo com o Root parado. Rastro e fitas seguem o peso da bola em `meta.py`. Coreografia e efeitos são criação nossa.
