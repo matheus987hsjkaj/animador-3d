@@ -1,4 +1,4 @@
-# Sons dos 5 clipes de acao do Z-Metal Tank (Idle e Defense_Idle ficam mudos): motor de tanque, servos, metal pesado, eletricidade nas hastes e raio do olho (gravacoes CC0; motor, eletricidade e escudo sintetizados). uso: python z_metal_tank.py PASTA_FONTES PASTA_SAIDA
+# Sons dos 5 clipes de acao do Z-Metal Tank (Idle e Defense_Idle ficam mudos): motor de tanque, servos, metal pesado, paineis e canhoes de energia (gravacoes CC0; motor, eletricidade e escudo sintetizados). uso: python z_metal_tank.py PASTA_FONTES PASTA_SAIDA
 import sys,os,subprocess,numpy as np
 from scipy.signal import butter,sosfilt,fftconvolve
 SR=44100;SRC,OUT=sys.argv[1:3];os.makedirs(OUT,exist_ok=True);rng=np.random.default_rng(7);cache={}
@@ -54,12 +54,15 @@ c=C['Summon']=Clip(92)
 c.por(2,ruido(1.35,45,320,[(0,0),(.3,.8),(.85,1),(1,0)],11),.50,.2);c.por(6,som('sfx100v2_stones_01.ogg',tom=.6),.26,.3);motor(c,1,1.6,48,92,1.1);motor(c,44,1.45,84,62,.7,((0,0),(.1,1),(.6,.6),(1,0)))
 for q,g in((14,.35),(27,.42)):c.por(q,som('metal_sheet_03.ogg',tom=.7),.33*g,.4)
 trava(c,42,.7,.85);servo(c,47,.32,170,300,.8);garras(c,61.5,1.1);servo(c,63,.28,200,330,.7);trava(c,73,.45,1.15)
-# Attack: empina com as hastes carregando (6-37), garras batem (39), raio do olho (40-75), assenta (79)
-c=C['Attack']=Clip(96)
-servo(c,3,.45,170,300,.7);motor(c,2,1.2,60,110,.55);c.por(11,eletrico(.95,[(0,0),(.4,.45),(.95,1),(1,.2)],70),.55,.3);c.por(12,tom(.90,170,1250,[(0,0),(.6,.55),(.97,1),(1,0)],(1,.45,.3,.15),.012),.40,.4);c.por(12,som('overloading.wav',2.35,.95,tom=1.6,lo=120,fi=.2,fo=.03),.40,.3)
-garras(c,38.6,.85);c.por(40,som('doomsday_laser_cannon_short.wav',1.98,1.45,tom=1.12,fi=.002,fo=.4),1.05,.4);c.por(40,som('bang_06.ogg',tom=.9,fi=.002),.70,.5);c.por(40,tom(.30,1900,420,[(0,1),(.5,.5),(1,0)],(1,.5,.35,.2)),.50,.5)
-c.por(41,tom(1.18,410,372,[(0,0),(.04,1),(.85,.85),(1,0)],(1,.7,.6,.45,.3,.2),.010),.42,.35);c.por(41,ruido(1.16,1100,6500,[(0,0),(.03,1),(.85,.8),(1,0)],31),.34,.35);c.por(41,eletrico(1.1,[(0,.8),(.8,.6),(1,0)],60),.30,.3)
-garras(c,78.5,.40,1.1);servo(c,79,.30,310,190,.4)
+# Attack: paineis abrem (6-14), canhoes sobem e miram (15-24), cano estica (28), carga (29-42), duas salvas (42 e 56), recolhe (67-84), paineis fecham (91-93)
+c=C['Attack']=Clip(104)
+def salva(q,g,t=1.):
+    c.por(q,som('cannon_02.ogg',tom=t,fi=.002),1.*g,.5);c.por(q+.6,som('bang_06.ogg',tom=.8*t,fi=.002),.75*g,.5);c.por(q,tom(.34,1500,170,[(0,1),(.5,.5),(1,0)],(1,.5,.35,.2)),.50*g,.5);c.por(q+2,som('metal_slam_01.ogg',tom=.75,fi=.002),.45*g,.4)
+c.por(5.5,ruido(.22,1800,7000,[(0,0),(.08,1),(1,0)]),.40,.35);trava(c,6,.35,1.25);servo(c,7,.24,180,330,.8);trava(c,13,.60,.95);trava(c,15,.45,1.0)
+servo(c,15,.30,150,290,.9);trava(c,23,.55,1.05);servo(c,24.5,.12,300,420,.6);trava(c,27.5,1.,.95);trava(c,29.5,.7,1.05);motor(c,3,1.3,60,92,.45)
+c.por(29,som('overloading.wav',2.35,.95,tom=1.95,lo=120,fi=.10,fo=.03),.60,.3);c.por(29,tom(.44,240,1200,[(0,0),(.6,.6),(.97,1),(1,0)],(1,.4,.3,.15),.01),.42,.4)
+c.por(42,som('doomsday_laser_cannon_short.wav',1.98,.55,tom=1.15,fi=.002,fo=.25),.95,.4);salva(42,1.);c.por(50,tom(.20,420,1100,[(0,0),(.95,1),(1,0)],(1,.4,.3),.01),.30,.3);c.por(56,som('doomsday_laser_cannon_short.wav',1.98,.75,tom=1.08,fi=.002,fo=.35),.95,.4);salva(56,1.05,.94)
+trava(c,71,.40,1.15);servo(c,72,.36,300,160,.7);servo(c,83,.26,320,190,.6);trava(c,90.5,.75,.9);trava(c,92.5,.65,1.)
 # Defense: garras sobem (0-6) e fincam (12), hastes deitam, escudo padrao
 c=C['Defense']=Clip(30);servo(c,1,.34,300,180,.85);garras(c,11.5,.85);trava(c,13,.4,1.1);escudo(c,13)
 # Damage: pancada na lataria, curto, garras voltam ao chao (14)

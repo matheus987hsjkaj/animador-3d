@@ -7,3 +7,12 @@
 - **Medido (`confere.py`, código 0):** nenhum cruzamento acima do limite, deslize máximo 0,0008 por quadro, loops e trocas em 0,0, folga do escudo 0,071 (`Defense`) e 0,089 (`Defense_Idle`).
 - **Escudo:** na altura padrão (centro em 0,5). Como o tanque tem 0,58 de altura, o escudo passa bem acima dele.
 - **Pendências:** aprovação do usuário; teste no app e no Three.js.
+
+## Segunda versão: ataque com canhões
+
+- **Resposta do usuário:** "ficou otimo", mas o ataque original abre as partes azuis dos braços e dali saem canhões como os do X-Head Cannon.
+- **Referência:** a Pixiv Encyclopedia descreve dois canhões, um de cada lado. Nenhuma página achada descreve os painéis abrindo; isso veio do usuário. As imagens do anime na Yugipedia não abriram neste ambiente.
+- **Attack novo (104 quadros):** painéis abrem (q6 a q14), canhões sobem e miram (q15 a q24), cano estica (q28), salvas no q42 e no q56, tudo recolhe e fecha (q67 a q95). O raio verde do olho saiu.
+- **Modelo:** painel recortado no vinco da textura, com dobradiça atrás; canhão tirado do `X_Head_Cannon.blend`, com 1.003 triângulos. Fechado, o painel fica no lugar original. Corpo com 30.258 triângulos; arquivo com 30.996.
+- **Medido:** `confere.py` com código 0 e nenhum cruzamento acima do limite; painel aberto sem tocar a lateral (`painel.py`).
+- **Pendências:** aprovação do ataque novo; teste no app e no Three.js.

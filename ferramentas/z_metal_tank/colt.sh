@@ -1,5 +1,4 @@
-# Z-Metal Tank: cruzamentos por clipe. uso (em /root/w): bash colt.sh [arquivo.blend]
+# Z-Metal Tank: cruzamentos por clipe (painel fechado encosta na propria moldura; o painel aberto e medido em painel.py)
 cd /root/w
-G='{"corpo":["Body"],"podL":["Pod.L"],"podR":["Pod.R"],"gunL":["Gun.L"],"gunR":["Gun.R"]}'
-P='[["gunL","corpo"],["gunR","corpo"],["gunL","podL"],["gunR","podR"],["gunL","gunR"],["corpo","podL"],["corpo","podR"],["gunL","podR"],["gunR","podL"]]'
-for c in Idle,Defense Defense_Idle,Damage Summon,Destroy Attack; do ~/venv/bin/python col.py ${1:-tank/out/tank.blend} Z_Metal_Tank "$G" "$P" $c 2>&1 | grep -E "^COL|Error" & done; wait
+G='{"corpo":["Body"],"podL":["Pod.L"],"podR":["Pod.R"],"gunL":["Gun.L"],"gunR":["Gun.R"],"painelL":["Hatch.L"],"painelR":["Hatch.R"],"canhaoL":["Cannon.L","Barrel.L"],"canhaoR":["Cannon.R","Barrel.R"]}'
+P='[["gunL","corpo"],["gunR","corpo"],["gunL","podL"],["gunR","podR"],["gunL","gunR"],["corpo","podL"],["corpo","podR"],["gunL","podR"],["gunR","podL"],["canhaoL","podL"],["canhaoR","podR"],["canhaoL","painelL"],["canhaoR","painelR"],["canhaoL","gunL"],["canhaoR","gunR"],["canhaoL","corpo"],["canhaoR","corpo"],["painelL","gunL"],["painelR","gunR"]]'
