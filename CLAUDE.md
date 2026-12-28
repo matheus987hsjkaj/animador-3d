@@ -12,13 +12,13 @@ Fazer tudo em uma passada só e perguntar só o que travar o trabalho.
 4. Rig: se os pesos originais forem ruins, refazer o esqueleto direto, sem tentar remendar.
 5. Escrever os 7 clipes, os efeitos e os sons de uma vez: Idle, Summon, Attack, Defense, Defense_Idle, Damage, Destroy. Os sons rodam em paralelo com a animação.
 6. Rodar `confere.py`: mede tudo e gera `folha.jpg` e `closes.jpg`. Olhar as duas imagens, juntar todas as correções e rodar de novo. Entregar só sem "FALHOU" e sem cruzamento, deslize ou pulo novo.
-7. Gerar o arquivo de alvo (ver Alvo do ataque) e entregar junto com o .glb para o usuário conferir no site dele. Guardar também o .blend e os 5 .mp3. Vídeo de prévia só se ele pedir.
+7. Gerar o arquivo de alvo (ver Alvo do ataque) e juntar tudo com `ferramentas/completo/junta.py`. Entregar só o .glb completo e o .html de prévia, porque o usuário só baixa o .glb. Guardar no repositório o .blend, os 5 .mp3 e o `meta.json`. Vídeo de prévia só se ele pedir.
 
 ## Regras
 - Summon: sempre sobe de dentro da carta.
 - Escudo padrão: igual em todos, só em Defense e Defense_Idle. Copiar a malha `Shield_FX` e a animação do osso `fx_shield` de `blade_knight/1_Normal_Blade_Knight.glb`.
 - Pés sem deslizar; trocas entre clipes sem pulo.
-- Sons: Idle e Defense_Idle não têm som. Nos outros 5, um .mp3 por clipe em `<monstro>/sons/`, com o nome do clipe e a mesma duração (o .glb não leva áudio). Combinar com o monstro.
+- Sons: Idle e Defense_Idle não têm som. Nos outros 5, um .mp3 por clipe em `<monstro>/sons/`, com o nome do clipe e a mesma duração (o `junta.py` coloca dentro do .glb). Combinar com o monstro.
 - Fonte dos sons: buscar primeiro online, só licença livre (CC0 de preferência), conferindo a página de cada um e anotando em `ferramentas/sons/LICENCAS.md`. Se houver som livre do monstro específico, usar. Os sons dos jogos e do anime de Yu-Gi-Oh! são da Konami: não extrair nem usar.
 - Som do escudo: igual em todos (função `escudo` de `ferramentas/sons/blue_eyes_ultimate.py`).
 - Leve para celular: ~30 mil triângulos, texturas 1024.
@@ -30,7 +30,7 @@ Fazer tudo em uma passada só e perguntar só o que travar o trabalho.
 Pedido do usuário em 2026-12-28: todo monstro novo sai com um arquivo para o app escolher o alvo do ataque. Os prontos antes disso ficam como estão; o usuário cuida deles depois.
 - Formato, uso e exigências do .glb: `ferramentas/alvo/FORMATO.md`. É o mesmo padrão do `mago/entrega` do BlenderIA (`alvo.js` + `meta.json`); não criar outro.
 - Gerar: `python3 ferramentas/alvo/alvo.py <monstro>/<arquivo>.glb 0,0.42,2.3` cria `<monstro>/meta.json`. O ponto é onde o ataque acerta dentro do .glb. Corpo a corpo leva também `corpo=`. Tem que sair sem `FALHOU`.
-- Entregar o `meta.json` e o `alvo.js` junto com o .glb.
+- O `meta.json` vai dentro do .glb: `python3 ferramentas/completo/junta.py <monstro>.glb <monstro>/sons <monstro>/meta.json SAIDA "Nome"`. Formato e leitura no app: `ferramentas/completo/FORMATO.md`.
 - O Attack termina em um ponto só, com impacto: nada de tiros paralelos que somem no ar.
 
 ## Níveis
