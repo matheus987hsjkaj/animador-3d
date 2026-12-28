@@ -12,7 +12,7 @@ Fazer tudo em uma passada só e perguntar só o que travar o trabalho.
 4. Rig: se os pesos originais forem ruins, refazer o esqueleto direto, sem tentar remendar.
 5. Escrever os 7 clipes, os efeitos e os sons de uma vez: Idle, Summon, Attack, Defense, Defense_Idle, Damage, Destroy. Os sons rodam em paralelo com a animação.
 6. Rodar `confere.py`: mede tudo e gera `folha.jpg` e `closes.jpg`. Olhar as duas imagens, juntar todas as correções e rodar de novo. Entregar só sem "FALHOU" e sem cruzamento, deslize ou pulo novo.
-7. Entregar o .glb para o usuário conferir no site dele. Guardar também o .blend e os 5 .mp3. Vídeo de prévia só se ele pedir.
+7. Gerar o arquivo de alvo (ver Alvo do ataque) e entregar junto com o .glb para o usuário conferir no site dele. Guardar também o .blend e os 5 .mp3. Vídeo de prévia só se ele pedir.
 
 ## Regras
 - Summon: sempre sobe de dentro da carta.
@@ -25,6 +25,13 @@ Fazer tudo em uma passada só e perguntar só o que travar o trabalho.
 - Não gastar créditos de outros serviços (Tripo, vidIQ, Higgsfield, OpenArt) sem autorização.
 - Nada no `main` sem teste. PR só se o usuário pedir.
 - Aprovado: vai para `Downloads\Modelos 3D\kaiba\rigados\GLB\animados` no PC do usuário. Sem acesso ao PC, dar um comando PowerShell que baixe do GitHub.
+
+## Alvo do ataque
+Pedido do usuário em 2026-12-28: todo monstro novo sai com um arquivo para o app escolher o alvo do ataque. Os monstros prontos antes disso ficam como estão; o usuário cuida deles depois.
+- Gerar: `python3 ferramentas/alvo/alvo.py <monstro>.glb 0,0.42,2.3` cria `<monstro>_alvo.json` ao lado do .glb. O ponto é onde o ataque acerta dentro do .glb (Y para cima, frente em +Z). Tem que sair sem `FALHOU`.
+- No app (Three.js): `ferramentas/alvo/alvo.js`, igual para todos; o uso está no começo do arquivo. Ele vira o monstro e leva o efeito até o alvo.
+- Para funcionar, o Attack precisa: terminar em um ponto só, com impacto (nada de tiros paralelos que somem no ar); manter o `Root` parado; ter os efeitos em ossos `fx_*` filhos do `Root`.
+- Golpe corpo a corpo não vai até o alvo: o arquivo leva só os efeitos `fx_*`, e o corpo apenas vira.
 
 ## Níveis
 | | Normal | Dramático | Super dramático |

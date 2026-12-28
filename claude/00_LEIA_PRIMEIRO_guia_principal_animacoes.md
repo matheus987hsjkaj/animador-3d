@@ -281,6 +281,7 @@ As faixas vêm dos exemplos; não são limites do jogo. Os quadros da pose vêm 
 - [ ] Topo do corpo abaixo de Y = 0 no primeiro quadro do `Summon` e no último do `Destroy`.
 - [ ] Olhar a folha de quadros dos 7 clipes, de mais de um ângulo.
 - [ ] `confere.py` sem `FALHOU`.
+- [ ] Arquivo de alvo gerado por `alvo.py` sem `FALHOU` (seção "Alvo do ataque" do `CLAUDE.md`).
 
 Resumo rápido de qualquer arquivo: `python3 ferramentas/info.py monstro.glb`.
 
