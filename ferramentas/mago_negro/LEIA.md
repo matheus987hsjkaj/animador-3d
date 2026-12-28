@@ -9,3 +9,6 @@
 - Esfera: `casca` virada para dentro faz o contorno e o brilho redondo de qualquer lado. No Cycles ela aparece errada; conferir na prévia .html.
 - `meta.py` só começa a desviar os efeitos depois da ponta do cajado.
 - Ataque original: esfera negra de magia que explode, com as cores da tela invertidas. Giro do cajado, levitação e selo são criação nossa.
+- `rosto.py` (chamado pelo `rig.py`) redesenha o rosto de frente e limpa as mechas: no original a tinta do cabelo escorria para a pele.
+- Punho: a dobra freia em 25 graus e para em 40 (`solve`); o cajado escorrega na mão até 28 graus para completar a direção. Reclamação do usuário: braço erguido acima do ombro com o cotovelo para a frente fica quebrado. Manter a mão do cajado na frente do corpo e os cotovelos para baixo.
+- `completo/previa_app.py`: o visualizador do app bloqueia `blob:`; sem isso a prévia abre branca e sem som.

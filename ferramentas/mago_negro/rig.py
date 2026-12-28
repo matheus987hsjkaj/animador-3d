@@ -7,6 +7,7 @@ A=np.array
 bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.gltf(filepath='/root/w/in/mago.glb')
 rg0=[o for o in bpy.data.objects if o.type=='ARMATURE'][0]
 PE=sorted([o for o in bpy.data.objects if o.type=='MESH' and 'part' in o.name],key=lambda o:int(o.name.split('_')[-1]))
+import os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from rosto import pinta;pinta(PE)
 HB={b.name:A(rg0.matrix_world@b.head_local) for b in rg0.data.bones};TB={b.name:A(rg0.matrix_world@b.tail_local) for b in rg0.data.bones};PB={b.name:b.parent and b.parent.name for b in rg0.data.bones}
 # ---- altura: pernas crescem mais que o tronco; rosto e maos mantem o tamanho
 CX=.012   # eixo do corpo no arquivo original

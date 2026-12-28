@@ -38,10 +38,13 @@ def solve(P,t=0,N=1):
         sw=swing(H[fo]-H[ua],Q[sh].inv().apply(el-X[ua]));Q[ua]=Q[sh]*sw;X[fo]=el;Q[fo]=Q[ua]*swing(H[ha]-H[fo],Q[ua].inv().apply(wr-el));X[ha]=wr;fw=nz(wr-el);ax=nz(H[ha]-H[fo])
         if s=='R':Q[ha]=alinha(D0,F0,nz(P['sd']),fw)
         else:Q[ha]=alinha(FD0,PN0,P['fd'],P['pn'])
-        a0=ax if s=='R' else h0;bd=np.degrees(np.arccos(np.clip(Q[ha].apply(a0)@fw,-1,1)));err['punho'+s]=max(err.get('punho'+s,0),bd);tw=twist(Q[fo].inv()*Q[ha],ax);err['giro'+s]=max(err.get('giro'+s,0),abs(np.degrees(tw)))
+        # punho nunca quebra: a dobra freia depois de 25 graus e para em 40; o cajado escorrega na mao ate 28 graus para completar a direcao
+        a0=ax if s=='R' else h0;v=Q[ha].apply(a0);bd=np.degrees(np.arccos(np.clip(v@fw,-1,1)))
+        if bd>25:Q[ha]=R.from_rotvec(nz(np.cross(v,fw))*np.radians(bd-25-15*np.tanh((bd-25)/15)))*Q[ha]
+        bd=np.degrees(np.arccos(np.clip(Q[ha].apply(a0)@fw,-1,1)));err['punho'+s]=max(err.get('punho'+s,0),bd);tw=twist(Q[fo].inv()*Q[ha],ax);err['giro'+s]=max(err.get('giro'+s,0),abs(np.degrees(tw)))
         au=nz(H[fo]-H[ua]);Q[ua]=Q[ua]*R.from_rotvec(au*tw*.18);Q0=Q[fo];Q[fo]=Q0*R.from_rotvec(ax*tw*.35);X[tw_]=X[fo]+Q0.apply(H[tw_]-H[fo]);Q[tw_]=Q0*R.from_rotvec(ax*tw*.75)
         X[pd]=pl(pd,sh);S[pd]=R.from_rotvec(sw.as_rotvec()*.17)
-    X['Staff']=pl('Staff','Hand.R');Q['Staff']=Q['Hand.R']*R.from_rotvec(AXS*np.radians(P['ss'][0]))
+    X['Staff']=pl('Staff','Hand.R');rs=swing(nz(Q['Hand.R'].apply(D0)),nz(P['sd'])).as_rotvec();an_=np.degrees(np.linalg.norm(rs));rs=rs*(28*np.tanh(an_/28)/an_ if an_>.01 else 1);Q['Staff']=R.from_rotvec(rs)*Q['Hand.R']*R.from_rotvec(AXS*np.radians(P['ss'][0]))
     for f in('Index','Middle','Ring','Little','Thumb'):
         c=P['ci'][0] if f=='Index' else P['cL'][0];pv='Hand.L'
         for j in(1,2,3):
