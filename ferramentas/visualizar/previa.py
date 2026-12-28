@@ -1,6 +1,7 @@
 # junta quadros (fr/Clipe_000.jpg) e sons em um video. uso: python previa.py PASTA_QUADROS PASTA_SONS SAIDA.mp4
 import sys,subprocess,os
 FR,SN,OUT=sys.argv[1:4];L=['Summon','Idle','Attack','Damage','Defense','Defense_Idle','Destroy'];tmp=OUT+'.txt';sil=[];inp=[];k=0;fl=[]
+L+=sorted({x.rsplit('_',1)[0] for x in os.listdir(FR)}-set(L))   # clipe extra no fim
 with open(tmp,'w') as f:
     for c in L:
         q=sorted(x for x in os.listdir(FR) if x.rsplit('_',1)[0]==c)

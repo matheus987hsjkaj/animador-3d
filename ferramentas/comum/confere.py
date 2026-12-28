@@ -11,6 +11,7 @@ ruim=0
 for a in j['animations']:
     for q in a['samplers']:
         if q.get('interpolation')=='STEP':x,k=bv(q['output']);ruim+=any(abs(v-x[i%k])>1e-5 for i,v in enumerate(x))
+EX=sorted(set(dur)-set(C));C+=EX   # clipe extra (ex.: Flute) entra em todas as conferencias
 tr=sum(ac[p['indices']]['count']//3 for m in j['meshes'] for p in m['primitives'])
 print('GLB',round(len(b)/1e6,1),'MB',tr,'tris',dur,'faltam',sorted(set(C)-set(dur)),'STEP que variam',ruim)
 R=lambda *a,**k:sp.run([PY,*a],capture_output=True,text=True,cwd=W if k.get('w') else None,env={**os.environ,'T':'1','S':k.get('S','6')})
@@ -21,10 +22,10 @@ J=[lambda c=c:lin(R(W+'/col.py',B,MN,G,P,c),'COL') for c in C]+[lambda:lin(R(W+'
 YW=float(os.environ.get('YAW','30'));DS=float(os.environ.get('DIST','3.7'));fr=lambda c,k:[round(dur[c]*i/(k-1)) for i in range(k)]
 ims=[]
 for c in C:
-    k=12 if c=='Attack' else 6;v=[dict(a=c,f=f,y=YW+(25 if c=='Attack' else 0),d=DS*(1.25 if c=='Attack' else 1),t=[0,-.3 if c=='Attack' else 0,.45]) for f in fr(c,k)]
+    k=12 if c=='Attack' or c in EX else 6;v=[dict(a=c,f=f,y=YW+(25 if c=='Attack' else 0),d=DS*(1.25 if c=='Attack' else 1),t=[0,-.3 if c=='Attack' else 0,.45]) for f in fr(c,k)]
     for i in range(0,k,6):p=f'{D}/_f{len(ims):02d}.jpg';ims.append(p);J.append(lambda p=p,v=v[i:i+6]:R(W+'/ren.py',B,p,'300','290',json.dumps(v),'6') and [])
 cl=[]
-for i,(c,q) in enumerate((('Idle',.2),('Attack',.28),('Attack',.6),('Defense',.5),('Defense_Idle',.3),('Damage',.12),('Destroy',.55),('Summon',.62))):
+for i,(c,q) in enumerate((('Idle',.2),('Attack',.28),('Attack',.6),('Defense',.5),('Defense_Idle',.3),('Damage',.12),('Destroy',.55),('Summon',.62),*[(c,q) for c in EX for q in(.2,.45,.67)])):
     v=[dict(a=c,f=round(dur[c]*q),y=y,d=DS*.62,t=[0,-.08,.5],u=u) for y,u in((15,.1),(100,.2),(-150,.7))];p=f'{D}/_c{i}.jpg';cl.append(p);J.append(lambda p=p,v=v:R(W+'/ren.py',B,p,'420','390',json.dumps(v),'3',S='8') and [])
 with ThreadPoolExecutor(os.cpu_count() or 4) as ex:
     for r in ex.map(lambda f:f(),J):

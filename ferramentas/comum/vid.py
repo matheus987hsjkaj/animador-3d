@@ -17,7 +17,7 @@ for x in bpy.data.objects:
 cam=bpy.data.objects.new('c',bpy.data.cameras.new('c'));cam.data.angle=np.radians(28);cam.data.clip_start=.01;sc.collection.objects.link(cam);sc.camera=cam
 def vista(y,d,t,u):
     y=np.radians(y);t=Vector(t);cam.location=t+Vector((np.sin(y)*d,-np.cos(y)*d,u));cam.rotation_euler=(t-cam.location).to_track_quat('-Z','Y').to_euler()
-L=[('Summon',1),('Idle',1),('Attack',1),('Damage',1),('Defense',1),('Defense_Idle',1),('Destroy',1)];q=[]
+L=[('Summon',1),('Idle',1),('Attack',1),('Damage',1),('Defense',1),('Defense_Idle',1),('Destroy',1)];L+=[(a.name,1) for a in bpy.data.actions if a.name not in dict(L)];q=[]   # clipe extra no fim
 for c,_ in L:
     N=int(round(bpy.data.actions[c].frame_range[1]));q+=[(c,f,N) for f in range(N+1)]
 for i,(c,f,N) in enumerate(q):
