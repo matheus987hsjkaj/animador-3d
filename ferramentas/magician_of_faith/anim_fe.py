@@ -9,7 +9,7 @@ CJ=co[dm=='Staff'];D0=nz(T['Staff']-H['Staff']);TIP0=CJ[CJ[:,2].argmin()]*[1,1,0
 NS=8;SA=[f'Skirt{i}a' for i in range(NS)];SB=[f'Skirt{i}b' for i in range(NS)];RAD=[A([np.sin(2*pi*i/NS),-np.cos(2*pi*i/NS),0]) for i in range(NS)]
 # hp/hr quadril, sp/ch tronco, hd cabeca no mundo, f* pes; wL/wR punhos no espaco do peito; ld direcao do cajado (lua) no mundo, lr giro nele, tp=1 ponta apoiada na carta; tR/gR torcao e dobra da mao direita; sk=1 saia presa ao quadril
 BASE=dict(hp=(0,0,-.010),hr=(0,0,0),sp=(1,0,0),ch=(0,0,0),hd=(1,0,0),fL=(0,0,0),fLr=(0,0),fR=(0,0,0),fRr=(0,0),wL=tuple(H['Hand.L']+[0,-.002,.012]),ld=tuple(D0),lr=(0,),tp=(1,),eL=(.55,.85,-.35),
- wR=tuple(H['Hand.R']+[-.008,-.012,.010]),eR=(-.65,.75,-.1),tR=(0,),gR=(0,0,0),shr=(0,0),rz=(0,),sk=(0,))
+ wR=tuple(H['Hand.R']+[-.008,-.012,.010]),eR=(-.65,.75,-.1),tR=(0,),gR=(0,0,0),shr=(0,0),rz=(0,),sk=(0,),rb=(0,0))
 FD0=nz(H['Hand.L']-H['Forearm.L']);LPT=float((H['Staff']-TIP0)@D0);ANG0=np.arccos(FD0@D0)
 def quadro3(t,f):a=nz(f-t*(f@t));return np.stack([t,a,cruz3(t,a)],1)
 QD0=quadro3(D0,FD0)
@@ -48,7 +48,7 @@ def solve(P,t=0,N=1):
         md,en,_=ik(h,g,la*kc,lb,u+A([0,0,.10]));qa=swing(Qh.apply(H[b]-H[a]),md-h)*Qh;qb=swing(qa.apply(T[b]-H[b]),en-md)*qa
         S[a]=sl(I,Qh.inv()*qa,1-sk);S[b]=sl(I,qa.inv()*qb,1-sk)
     # rabo de cavalo pende para baixo
-    yh=E3((0,0,P['hd'][2]));al=sl(Q['Head'],yh,.55);S['Hair1']=Q['Head'].inv()*sl(Q['Head'],al,.6);S['Hair2']=sl(I,Q['Head'].inv()*al,.5);S['Hair3']=S['Hair2']
+    yh=E3((0,0,P['hd'][2]));al=sl(Q['Head'],yh,.55);S['Hair1']=Q['Head'].inv()*sl(Q['Head'],al,.6);S['Hair2']=sl(I,Q['Head'].inv()*al,.5);rb=E3((P['rb'][1]/2,P['rb'][0]/2,0));S['Hair1']=S['Hair1']*rb;S['Hair2']=S['Hair2']*rb;S['Hair3']=S['Hair2']   # rb afasta o rabo de cavalo do braco
     return Q,X,S
 SEC=[('Hair1','Head',13,.40,.16,16),('Hair2','Hair1',11,.36,.24,24),('Hair3','Hair2',10,.34,.30,28)]+[(a,'Hips',15,.55,.07,8) for a in SA]+[(b,a,12,.45,.10,12) for a,b in zip(SA,SB)]
 exec(open('/root/w/clipes_fe.py').read())

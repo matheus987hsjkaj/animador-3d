@@ -7,4 +7,6 @@
 - O modelo veio sem esqueleto, com a mao direita colada na saia (cortada em `rig_fe.py`). O cajado e a mao esquerda sao uma peca so.
 - Saia: 8 correntes de 2 ossos. A barra nao entra na carta e o pano que sobra se junta quando ela ajoelha (`KC` em `anim_fe.py`).
 - Faiscas da carga (`fx_carga*`) e do estouro (`fx_faisca*`) tem ossos separados: com os mesmos ossos, o `alvo.py` erra o ponto de saida do projetil.
-- Medido: loops e trocas 0; nenhum deslize de pe acima de 0,003; folga do escudo 0,157; estouro a 0,00 do alvo em 7 posicoes no Three.js. O rabo de cavalo encosta de leve na manga direita (Attack q40 a q54) e nas costas (Destroy).
+- Medido: loops e trocas 0; nenhum deslize de pe acima de 0,003; folga do escudo 0,126; estouro a 0,00 do alvo em 7 posicoes no Three.js. O rabo de cavalo encosta de leve na manga direita (Attack q40 a q42) e nas costas (Destroy).
+- Pedido de correcao (2026-12-28): defesa sem fluidez, braco estranho no ataque, invocacao estranha. Bracos: o cajado fica perpendicular ao antebraco, entao a mao vai para a altura do quadril no golpe e do peito na carga; cotovelo sempre abaixo do ombro. `macio()` em `clipes_fe.py` filtra as curvas no tempo: tranco da defesa de 0,163 para 0,018 e da invocacao de 0,076 para 0,025 (`chao.py`).
+- O visualizador do app bloqueia `blob:`: a previa do `junta.py` aparece branca nele. `previa_app.py`, depois do `junta.py`, corrige as texturas e os sons.

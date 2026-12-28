@@ -41,10 +41,10 @@ def vento(c,q,d,g,lo=300,hi=3000):c.por(q,ruido(d,lo,hi,[(0,0),(.55,1),(1,0)]),g
 def escudo(c,q,sai=False):  # padrao: igual em todos os monstros
     c.por(q,tom(.55,260,520,[(0,0),(.15,1),(.5,.45),(1,0)],(1,.6,.5,.3,.2)),.55,.6);c.por(q,ruido(.45,1200,6000,[(0,0),(.2,1),(1,0)]),.30,.5);c.por(q+6,tom(.7,780,775,[(0,0),(.02,1),(1,0)],(1,0,.4,0,.25)),.28,.8)
 C={}
-# Summon: sobe da carta (1-40), ergue a lua (47-56), assenta e apoia o cajado (84)
+# Summon: sobe da carta (1-40), apresenta o cajado (43-56), assenta e apoia o cajado (84)
 c=C['Summon']=Clip(92)
 c.por(1,ruido(1.35,60,360,[(0,0),(.3,.8),(.85,1),(1,0)],11),.45,.2);c.por(6,som('sfx100v2_stones_01.ogg',tom=.8),.18,.3);tecido(c,16,.8,.22);brilho(c,14,38,7,.16,700,1500)
-passo(c,40,.6);tecido(c,47,.40,.40);vento(c,48,.32,.36);sino(c,56,880,.62,1.3,.9);sino(c,56.5,1318,.40,1.3,.9);brilho(c,57,66,6,.20,1800,3400);tecido(c,69,.40,.28);cajado(c,85,.75)
+passo(c,42,.45);tecido(c,45,.50,.36);vento(c,46,.36,.24);sino(c,53,880,.55,1.3,.9);sino(c,54,1318,.36,1.3,.9);brilho(c,55,65,6,.18,1800,3400);tecido(c,69,.40,.28);cajado(c,85,.75)
 # Attack: ergue o cajado (6-24), a lua carrega (9-38), golpe e disparo (39), a lua voa (39-48), estouro (48), volta e apoia o cajado (87)
 c=C['Attack']=Clip(96)
 tecido(c,5,.45,.34);vento(c,8,.40,.24);c.por(10,tom(.95,220,880,[(0,0),(.6,.5),(.96,1),(1,0)],(1,.45,.3,.15),.012),.34,.5);c.por(11,ruido(.92,2200,9000,[(0,0),(.9,.9),(1,0)],15),.16,.4);brilho(c,12,37,14,.26,900,3000)
@@ -53,8 +53,8 @@ c.por(39,tom(.36,1700,640,[(0,1),(.5,.7),(1,0)],(1,.5,.35,.2),.02),.50,.5);sino(
 c.por(48,som('bang_06.ogg',tom=1.05,fi=.002),.90,.5);c.por(48,som('bang_03.ogg',tom=.9,hi=1600,fi=.002),.75,.4);c.por(48,ruido(.6,700,7500,[(0,1),(.3,.45),(1,0)],21),.42,.5)
 for f,g in((784,.62),(1175,.50),(1568,.38),(2349,.26)):sino(c,48,f,g,1.5,.9)
 brilho(c,51,63,8,.18,3200,1500);tecido(c,68,.45,.26);passo(c,76,.45);cajado(c,87,.65)
-# Defense: passos (6 e 14), cajado na frente, escudo padrao
-c=C['Defense']=Clip(30);tecido(c,1,.35,.42);passo(c,6,.6);passo(c,14,.7);sino(c,12,1175,.18,.7);escudo(c,13)
+# Defense: passos (10 e 17), cajado na frente, escudo padrao
+c=C['Defense']=Clip(30);tecido(c,2,.5,.42);passo(c,10,.6);passo(c,17,.6);sino(c,14,1175,.18,.7);escudo(c,13)
 # Damage: pancada, tecido, passo para tras (8), volta (24), cajado na carta (31)
 c=C['Damage']=Clip(36);c.por(0,som('bang_03.ogg',tom=1.15,fi=.002),.90,.3);c.por(0,som('stomp_01.ogg',tom=1.2,fi=.002),.6,.2);c.por(0,ruido(.16,900,6500,[(0,1),(1,0)]),.45,.3);sino(c,.6,1046,.24,.6);tecido(c,1.5,.35,.55);passo(c,8,.8);tecido(c,14,.30,.28);passo(c,24,.45);cajado(c,31,.5)
 # Destroy: golpe, passo em falso (10), apoia no cajado (19), joelhos (36), tomba (55), a lua se apaga, afunda (57-96)
