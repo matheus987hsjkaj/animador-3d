@@ -11,7 +11,7 @@ QH=lambda e:R.from_rotvec([0,0,np.radians(e[2])])*R.from_rotvec(HL*np.radians(e[
 NT=16
 # hp quadril; hr/sp/ch tronco; n cada osso do pescoco; h cabeca; j boca; asas: wu sobe, ws leva para tras, wp inclina, wb dobra, wc curva (w? = as duas; dL/dR somam em cada lado)
 # lo: volta do corpo (inclina, rola, gira); lb: cauda de baixo; wa: ondulacao (volta, cauda lado, cauda frente); wf: fase; sg: quanto a volta resiste ao giro do quadril; tr: tremor; rz: raiz; gy: gira o monstro todo
-BASE=dict(hp=(0,0,.068),hr=(0,0,0),sp=(0,0,0),ch=(0,0,0),n=(0,0,0),h=(-16,0,26),j=(.12,),am=(0,),mx=(0,-2.2,.34),wu=(14,),ws=(8,),wp=(4,),wb=(2,),wc=(4,),dL=(0,0,0,0,0),dR=(8,3,3,1,-2),
+BASE=dict(hp=(0,0,.068),hr=(0,0,0),sp=(0,0,0),ch=(0,0,0),n=(0,0,0),h=(-16,0,26),j=(.12,),am=(0,),mx=(0,-2.2,.34),wu=(14,),ws=(8,),wp=(4,),wb=(2,),wc=(4,),dL=(0,0,0,0,0),dR=(11,4,3,1,-2),
  lo=(-11,0,0),lb=(0,0,0),wa=(1.,1.,1.),wf=(0,),tr=(0,),rz=(0,),sg=(.35,),gy=(0,))
 DV=json.load(open('desvio_trovao.json')) if os.path.exists('desvio_trovao.json') else {}
 curve=fcurva(BASE);err={}

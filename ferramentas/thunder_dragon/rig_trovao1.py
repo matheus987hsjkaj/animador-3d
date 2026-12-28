@@ -1,8 +1,8 @@
-# Thunder Dragon, parte 1: solda, solta as voltas do corpo e as pontas da asa coladas, reduz e grava trovao/a.blend. uso: python rig_trovao1.py (em /root/w, modelo em in/trovao.glb)
+# Thunder Dragon, parte 1: solda, solta as voltas do corpo e as pontas da asa coladas, reduz, fecha os rasgos das asas e grava trovao/a.blend. uso: python rig_trovao1.py (em /root/w, modelo em in/trovao.glb)
 import sys;sys.path.insert(0,'/root/w')
 from riglib import *
 from linha_trovao import PC,RC,curva_s
-TR=26600;FA,FC=.55,.60
+TR=26000;FA,FC=.55,.60
 bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.gltf(filepath='in/trovao.glb')
 o=max((x for x in bpy.data.objects if x.type=='MESH'),key=lambda x:len(x.data.vertices));bpy.context.view_layer.objects.active=o;o.select_set(True);o.parent=None;o.modifiers.clear();o.vertex_groups.clear();me=o.data
 if me.has_custom_normals:bpy.ops.mesh.customdata_custom_splitnormals_clear()
@@ -24,5 +24,6 @@ for i,p in enumerate(co):G.add([i],.10 if l[i]==0 and p[2]<.88 else .35 if l[i]=
 md=o.modifiers.new('d','DECIMATE');md.ratio=TR/len(me.polygons);md.use_collapse_triangulate=True;md.vertex_group='p';bpy.ops.object.modifier_apply(modifier='d');me=o.data;o.vertex_groups.clear()
 for i in bpy.data.images:
     if i.size[0]>1024:i.scale(1024,1024);i.pack()
-co,E,s,d0,l=rotulos();print('final',len(co),len(me.polygons),np.bincount(l));np.savez('trovao/a.npz',s=s,l=l)
+co,E,s,d0,l=rotulos()
+import asas_trovao;l=asas_trovao.fecha(o,l);me=o.data;co,E=arr(o);s,d0=curva_s(co);print('final',len(co),len(me.polygons),np.bincount(l));np.savez('trovao/a.npz',s=s,l=l)
 bpy.ops.wm.save_as_mainfile(filepath='trovao/a.blend');np.save('trovao/an/a.npy',np.where(l==3,3+(s/3).astype(int)%2*2,l))
