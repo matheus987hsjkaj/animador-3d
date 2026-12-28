@@ -10,11 +10,12 @@ FR,LAT=MED['FR'],MED['LAT'];AL=np.degrees(np.arctan2(-1,0)-np.arctan2(FR[1],FR[0
 GARG,BICO,QUEIXO=U(-.072,-.246,.462),U(-.122,-.309,.432),U(-.101,-.287,.394);EIXO=nz((BICO+QUEIXO)/2-GARG)
 FECHA=21.;NT=12
 # hp quadril; hr/sp/ch tronco; n cada osso do pescoco; h cabeca (negativo ergue; 0 no giro = olhando para a frente); j boca (0 fechada, 1 como no modelo); am/mx mira a boca em mx
+# vo altura do voo; gi giro do corpo inteiro no ar; ro inclinacao de lado no giro (so mexem no Attack, com o Root parado)
 # asa: wu sobe, ws leva para tras, wp inclina, wb dobra as pontas para tras, wc curva para baixo; dL/dR ajuste por lado
 # braco/antebraco/mao: (inclina para a frente, abaixa, leva para tras), espelhado no lado direito; f fecha as garras
 BASE=dict(hp=(0,0,-.004),hr=(1,0,0),sp=(0,0,0),ch=(-1,0,0),n=(-2,0,0),h=(-12,0,-7),j=(.55,),am=(0,),mx=(0,-2.3,.42),wu=(2,),ws=(4,),wp=(2,),wb=(2,),wc=(1,),dL=(0,0,0),dR=(0,0,0),
  aL=(0,0,0),aR=(0,0,0),eL=(0,0,0),eR=(0,0,0),gL=(0,0,0),gR=(0,0,0),fL=(0,),fR=(0,),
- pL=(0,0,0),pLr=(0,0),pR=(0,0,0),pRr=(0,0),mm=(0,),tl=(0,0),tc=(0,0),tw=(0,)*(2*NT),tr=(0,),rz=(0,))
+ pL=(0,0,0),pLr=(0,0),pR=(0,0,0),pRr=(0,0),mm=(0,),tl=(0,0),tc=(0,0),tw=(0,)*(2*NT),tr=(0,),rz=(0,),vo=(0,),gi=(0,),ro=(0,))
 DV=json.load(open('desvio_red.json')) if os.path.exists('desvio_red.json') else {}
 curve=fcurva(BASE);err={}
 def solve(P,t=0,N=1):
@@ -24,7 +25,7 @@ def solve(P,t=0,N=1):
     q0=E3(P['h']+tr*1.6)*RAL;qh=q0;am=P['am'][0]
     for it in range(6 if am>1e-3 else 1):
         if am>1e-3:
-            m0=X['Head']+qh.apply(GARG-H['Head']) if it else A([0,-.4,.75]);qh=sl(q0,swing(q0.apply(EIXO),P['mx']-m0)*q0,am)
+            m0=X['Head']+qh.apply(GARG-H['Head']) if it else A([0,-.4,.75]);qh=sl(q0,swing(q0.apply(EIXO),P['mx']-[0,0,P['vo'][0]]-m0)*q0,am)
         pv='Chest';nn=RAL.inv()*E3(P['n'])*RAL
         for i in range(1,6):
             b=f'Neck{i}';X[b]=pl(b,pv);Q[b]=sl(Q['Chest'],qh,[.10,.27,.46,.66,.86][i-1])*sl(I,nn,[.7,1,1,.8,.4][i-1]);pv=b
@@ -45,8 +46,12 @@ def solve(P,t=0,N=1):
     tb=sl(I,Q['Hips'].inv(),.8)   # a cauda resiste ao giro do quadril
     for i in range(NT):
         w=P['tw'][2*i:2*i+2];e=E3((P['tl'][0]*(1. if i<3 else .25)+P['tc'][0]*(i>3)+w[0],0,P['tl'][1]*(.9 if i<3 else .35)+P['tc'][1]*(i>3)+w[1]));S[f'Tail{i+1:02d}']=tb*e if i==0 else e
+    if abs(P['vo'][0])+abs(P['gi'][0])+abs(P['ro'][0])>1e-6:   # voo: leva o corpo inteiro, menos o Root
+        V=E3((0,0,P['gi'][0]))*E3((0,P['ro'][0],0));C=H['Hips']
+        for b in X:
+            if b!='Root':X[b]=C+V.apply(X[b]-C)+[0,0,P['vo'][0]];Q[b]=V*Q[b]
     return Q,X,S
-SEC=[(f'Wing{k}.{s}',f'Wing{k-1}.{s}',19-1.5*(k-3),.50,.10,14) for s in 'LR' for k in range(3,6)]+[(f'Tail{i+1:02d}','Hips' if i==0 else f'Tail{i:02d}',14-.45*i,.60,.035,9) for i in range(NT)]
+SEC=[(f'Wing{k}.{s}',f'Wing{k-1}.{s}',19-1.5*(k-3),.50,.10,9) for s in 'LR' for k in range(3,6)]+[(f'Tail{i+1:02d}','Hips' if i==0 else f'Tail{i:02d}',14-.45*i,.60,.035,9) for i in range(NT)]
 exec(open('/root/w/clipes_red.py').read())
 CL=desvia(CL,DV)
 if __name__=='__main__':

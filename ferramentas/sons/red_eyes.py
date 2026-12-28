@@ -49,11 +49,12 @@ C={}
 c=C['Summon']=Clip(154)
 c.por(0,ruido(2.7,40,260,[(0,0),(.3,.7),(.85,1),(1,0)],9),.70);c.por(4,fogo(2.9,[(0,0),(.35,.35),(.85,.9),(1,0)],seed=2),.55,.4);c.por(6,som('sfx100v2_stones_01.ogg',tom=.55),.24,.3);rosnado(c,44,S5,.3,1.1,.66,.48);baque(c,76,.8);rosnado(c,80,'beast_growl_3.wav',.3,.4,.78,.28)
 asa(c,88,1.2,.6);c.por(92,som('bang_03.ogg',tom=.60),.50,.6);c.por(92,fogo(1.1,[(0,0),(.1,1),(.5,.45),(1,0)],seed=3),.55,.5);rugido2(c,93,1.45,1.15,.96);asa(c,105,.8,.5);asa(c,116,.6,.5);rosnado(c,136,'beast_growl_2.wav',0,.5,.82,.18)
-# Attack: rosna (2), ergue-se puxando o fogo (14-49), cospe (50), a bola voa 9 quadros e explode (59), chamas no alvo ate o 97
-c=C['Attack']=Clip(118)
-rosnado(c,2,SN,4.8,.6,.66,.50);asa(c,17,.95,.6);c.por(14,fogo(1.18,[(0,0),(.5,.35),(.95,1),(1,0)],seed=4),.75,.3);c.por(16,grave(1.12,70,240,[(0,0),(.6,.5),(.96,1),(1,0)]),.45,.3);c.por(24,som(SN,0,.8,.58,hi=900,fi=.2,fo=.2),.42,.3)
-c.por(49,som(SA,0,.75,.84,lo=250,fo=.4),.95,.5);c.por(50,som('cannon_02.ogg',tom=.82,fi=.002),.95,.4);c.por(50,ruido(.42,300,5000,[(0,1),(.5,.6),(1,0)]),.55,.3);asa(c,48,.8,.45)
-c.por(59,som('bang_03.ogg',tom=.62,fi=.002),1.2,.6);c.por(59,som('sfx100v2_thunder_01.ogg',.55,1.0,.8,fo=.6),.40,.4);c.por(59,fogo(1.35,[(0,1),(.25,.75),(.7,.4),(1,0)],lo=90,hi=3600,seed=5),.95,.4);c.por(60,som('sfx100v2_stones_01.ogg',tom=.7),.28,.3);rosnado(c,98,SN,9.6,.45,.72,.20)
+# Attack: rosna (2), salta (16-26), gira no ar juntando fogo (31-62), abre as asas, cospe (76), a bola voa 9 quadros e explode (85), bate as asas e pousa (118)
+c=C['Attack']=Clip(142)
+rosnado(c,2,SN,4.8,.55,.66,.50);asa(c,16,1.3,.55);c.por(18,som('sfx100v2_stones_01.ogg',tom=.6),.24,.3);c.por(24,fogo(1.70,[(0,0),(.5,.40),(.95,1),(1,0)],seed=4),.70,.3);c.por(24,grave(1.70,70,240,[(0,0),(.6,.5),(.96,1),(1,0)]),.42,.3)
+c.por(32,ruido(1.0,160,1500,[(0,0),(.5,1),(.8,.5),(1,0)]),.95,.35);c.por(36,ruido(.62,500,3200,[(0,0),(.5,1),(1,0)]),.45,.4);asa(c,59,1.0,.5);c.por(60,som(SN,0,.55,.58,hi=900,fi=.15,fo=.15),.42,.3)
+c.por(75,som(SA,0,.75,.84,lo=250,fo=.4),.95,.5);c.por(76,som('cannon_02.ogg',tom=.82,fi=.002),.95,.4);c.por(76,ruido(.42,300,5000,[(0,1),(.5,.6),(1,0)]),.55,.3);asa(c,74,.8,.45)
+c.por(85,som('bang_03.ogg',tom=.62,fi=.002),1.2,.6);c.por(85,som('sfx100v2_thunder_01.ogg',.55,1.0,.8,fo=.6),.40,.4);c.por(85,fogo(1.35,[(0,1),(.25,.75),(.7,.4),(1,0)],lo=90,hi=3600,seed=5),.95,.4);c.por(86,som('sfx100v2_stones_01.ogg',tom=.7),.28,.3);asa(c,97,.7,.5);asa(c,109,.55,.45);baque(c,118,.70)
 # Defense: rosnado curto, asas trazidas para a frente, escudo padrao
 c=C['Defense']=Clip(30);rosnado(c,3,SN,0,.42,.68,.45);asa(c,6,1.0,.42);escudo(c,11)
 # Damage: pancada, urro de dor e asas

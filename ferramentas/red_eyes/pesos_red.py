@@ -20,7 +20,7 @@ def pesos(co,E,nr):
     for s,q in(('L',1),('R',-1)):
         P=A(WG[s]);sv,dv,c=proj(P,co);X=(x-.022)*q
         f=((sv>.55*c[1])&(dv<.05)&(X>.095)&(z>.44)&~perto(co,GOLA,.035))|((X>.17)&(z>.42))|((X>.13)&(z>.52))
-        r=nuc|perto(co,GOLA,.022)|((X<.02))|(z<.36)|(proj(ARM[s],co)[1]<.028)
+        r=nuc|perto(co,GOLA,.022)|((X<.02))|((z<.36)&(X<.17))|(proj(ARM[s],co)[1]<.028)
         w=corte(co,E,nr,f&~r,r,(X>-.02)&(z>.33));pt[w]='w'+s
     for s,q in(('L',1),('R',-1)):
         X=(x-.022)*q;sv,dv,c=proj(ARM[s],co);f=(pt=='co')&(sv>.35*c[1])&(dv<.05)&(X>(.085 if s=='L' else .050))&(z<.40)

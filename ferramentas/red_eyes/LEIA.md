@@ -3,8 +3,9 @@
 2. `rig_red.py modelo.fbx` (texturas na pasta `.fbm` ao lado): limpa, reduz e cria o esqueleto. `pesos_red.py` separa cada parte.
 3. `ferramentas/sons/red_eyes.py ferramentas/sons/fontes red_eyes/sons`.
 4. `monta.sh PASTA`: anima, exporta, confere o alvo e grava o .glb completo e o .html.
-5. `colr.sh` mede cruzamentos; `dobra.py`, as juntas.
+5. `colr.sh` mede cruzamentos; `dobra.py`, as juntas; `estica.py BLEND`, a pele esticada (rodar sempre depois de mexer nos pesos ou nas asas).
 
 - A cabeça nasce virada 39 graus: `RAL` em `anim_red.py` alinha com a frente, e a mandíbula gira no eixo `LAT`.
 - `liso` em `clipes_red.py` tira o para-e-anda entre as poses.
-- Ataque: bola de fogo única (sai no q50, acerta no q58). Coreografia e efeitos são criação nossa.
+- As pontas das asas descem até a altura do tronco: não podem cair na regra que prende ao peito (`X<.17` em `pesos_red.py`).
+- Ataque: levanta voo, dá um giro (`gi`, q31 a q62), cospe uma bola de fogo única (q76, acerta no q85) e pousa (q118). O voo (`vo`) move o corpo com o Root parado. Rastro e fitas seguem o peso da bola em `meta.py`. Coreografia e efeitos são criação nossa.
