@@ -29,4 +29,4 @@ for i,(c,f,N) in enumerate(q):
     rg.animation_data.action=ac;rg.animation_data.action_slot=ac.slots[0];sc.frame_set(f)
     k=0.
     if c=='Attack':k=float(np.interp(f,[0,14,24,N-20,N-2],[0,0,1,1,0]));k=k*k*(3-2*k)
-    vista(32+20*k,2.55+1.9*k,(.02*(1-k),-.85*k,.36),.5);sc.render.filepath=p;bpy.ops.render.render(write_still=True)
+    vista(32+24*k,2.55+2.65*k,(.02*(1-k),-1.02*k,.36),.5+.2*k);sc.render.filepath=p;bpy.ops.render.render(write_still=True)
