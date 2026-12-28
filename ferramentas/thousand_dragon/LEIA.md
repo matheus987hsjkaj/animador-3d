@@ -1,6 +1,6 @@
 # Thousand Dragon (normal)
 
-Estado: entregue em 2026-12-28, esperando aprovação.
+Estado: aprovado em 2026-12-28.
 
 - Ataque: dois jatos de fogo pelas narinas que se juntam no alvo ("Thousand Nose Breath" / "Noxious Nostril Gust"; na estreia ele solta fogo pelas narinas). Fonte: Yugipedia, Card Appearances: Thousand Dragon. Só o texto foi consultado; poses e visual são criação nossa.
 - Rodar em `/root/w`, com esta pasta como `T` e o apelido `mil`:
