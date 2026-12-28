@@ -117,7 +117,7 @@ def fx(clip,f,Q,X):
         vo=P_vo(f);ab0=T0-4   # vento e fumaca: poeira na decolagem, redemoinho durante o giro, rajada quando as asas abrem, poeira no pouso
         for i in range(NV):
             q=(f-GIRO[0]-i*2.4)/12;n=int(q//1);ult=int((GIRO[1]+2-GIRO[0]-i*2.4)//12)
-            if 0<=q and n<ult:u=q-n;e=vida(u);put(f'fx_vento{i}',(0,0,vo+.02+.13*i*1.1+.16*u),E3((4*sin(i*2),4*np.cos(i*3),f*27+i*137)),((.40+.22*u+.03*i)*e**.5,)*2+(1.05*e,))
+            if 0<=q and n<ult:u=q-n;e=vida(u);put(f'fx_vento{i}',(0,0,vo+.02+.13*i*1.1+.16*u),E3((4*sin(i*2),4*np.cos(i*3),_gang(f)*1.5+f*5+i*137)),((.40+.22*u+.03*i)*e**.5,)*2+(1.05*e,))
             q=(f-ab0-i*.6)/11
             if 0<=q<1:e=vida(q);put(f'fx_vento{i}',(0,0,vo+.10+.12*i),E3((7*sin(i*2),7*np.cos(i*3),f*17+i*72)),((.35+.85*q**.7)*e**.4,)*2+(1.0*e,))
         def nevoa(i,q,p,t):
@@ -126,7 +126,7 @@ def fx(clip,f,Q,X):
             an_=i*2*pi/NN*3+.4;ds=A([np.cos(an_),np.sin(an_),0]);k=1+.25*sin(i*2.7)
             if i%2==0:q=(f-17-(i%3))/15;nevoa(i,q,ds*(.16+.62*k*max(q,0)**.6)+[0,0,.05+.10*max(q,0)],.95)
             s0=GIRO[0]+1+i*.45 if i%2 else 36+i*.6
-            while s0+14<=T0-3.5:   # sai do corpo girando e e jogada para fora
+            while s0+14<=T0-6.5:   # sai do corpo girando e e jogada para fora
                 q=(f-s0)/14
                 if 0<q<1:a_=np.radians(float(ATK(s0)['gi'][0]))+i*2.4+q*2.6;ra=.20+.55*q**.7*k;nevoa(i,q,A([np.cos(a_)*ra,np.sin(a_)*ra,vo+.28+.42*((i*5)%7)/6+.12*q]),.95)
                 s0+=16
@@ -172,6 +172,7 @@ def fx(clip,f,Q,X):
         for k in r:
             if k!='fx_shield':r[k]=(r[k][0],r[k][1],(1e-4,)*3)
     return r
+_gang=lambda f:float(np.interp(f,_GT,_GA))
 P_vo=lambda f:float(CL['Attack'][0](f)['vo'][0])
 def _boca(clip,f):return boca_(*quadro(clip,f))
 json.dump(dict(T0=FOGO,V=VOO,z=float(-_boca('Attack',FOGO)[1])),open('/root/w/red/alvo.json','w'))

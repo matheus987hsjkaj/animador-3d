@@ -27,7 +27,7 @@ GUARD=D2(hp=(0,.040,-.050),hr=(6,0,0),sp=(5,0,0),ch=(3,0,0),n=(-5,0,0),h=(-6,0,-
 DEFI=osc({**BASE,**GUARD},60,1,.35,.12);G0={k:tuple(v) for k,v in DEFI(0).items()}
 DEF=curve([(0,'idle'),(6,D2(hp=(0,-.006,.008),hr=(-2,0,0),ch=(-4,0,0),n=(-4,0,0),h=(-22,0,-5),j=(.95,),wu=(22,),ws=(12,),wp=(5,),wb=(5,),aL=(0,-9,8),aR=(0,-9,8))),(16,{**G0,'hp':(0,.046,-.058),'ws':(-27,),'ch':(5,0,0)}),(23,{**G0,'hp':(0,.039,-.048)}),(30,G0)])
 # ataque: agacha, bate as asas e sobe; na subida as asas se fecham em volta do corpo e ele gira; para no ar e abre as asas ja cuspindo a bola; pousa
-FOGO=64;VOO=9;ALVO_=(0,-2.30,.42);GIRO=(21,57);POUSO=106;NA=130
+FOGO=70;VOO=9;ALVO_=(0,-2.30,.42);GIRO=(19,58);POUSO=112;NA=136
 PE=D2(pL=(-.010,.045,-.005),pLr=(30,0),pR=(.010,.030,-.018),pRr=(34,0),mm=(-20,))   # pernas soltas no ar, pontas dos pes para baixo
 CHAO_=D2(mm=(0,),pL=(0,0,0),pLr=(0,0),pR=(0,0,0),pRr=(0,0))
 CASULO=D2(wu=(-24.6,),ws=(-69,),wp=(-10.8,),wb=(-26.4,),wc=(18.6,),dL=(12,12,6),aL=(-15.1,27.9,-22.8),aR=(-1.6,7.9,8.2),eL=(-26.9,15.7,-10.3),eR=(-20.7,-13.1,-23.8),fL=(8,),fR=(8,))   # asas em volta do corpo (busca sem cruzamento e com pouca pele esticada)
@@ -35,21 +35,35 @@ _atk=curve([(0,'idle'),
  (12,D2(hp=(0,.022,-.075),hr=(10,0,0),sp=(7,0,0),ch=(5,0,0),n=(-3,0,0),h=(2,0,0),j=(.2,),wu=(32,),ws=(12,),wp=(4,),wb=(5,),wc=(1,),dL=(-10,5,0),aL=(-6,-4,6),aR=(-6,-4,6),eL=(0,0,0),eR=(0,0,0),fL=(8,),fR=(8,),tl=(2,-3))),
  (17,D2(hp=(0,.005,.030),hr=(-1,0,0),sp=(-1,0,0),ch=(-2,0,0),wu=(4,),ws=(3,),wp=(8,),vo=(.02,),pLr=(6,0),pRr=(6,0),dL=(0,0,0))),
  (23,D2(**PE,hp=(0,0,.020),hr=(1,0,0),sp=(1,0,0),ch=(1,0,0),n=(-2,0,0),h=(-4,0,0),j=(.35,),wu=(-28,),ws=(-12,),wp=(8,),wb=(-4,),wc=(3,),vo=(.17,),tl=(4,0),aL=(-8,6,-8),aR=(-6,2,-2))),
- (31,D2(**CASULO,hr=(-2,0,0),sp=(5,0,0),ch=(5,0,0),n=(2,0,0),h=(8,0,0),j=(.25,),vo=(.34,),tl=(2,0))),
- (48,D2(**CASULO,hr=(-2,0,0),sp=(5,0,0),ch=(5,0,0),n=(2,0,0),h=(8,0,0),j=(.30,),vo=(.48,),am=(0,),mx=(0,-2.3,.65))),
- (58,D2(**CASULO,hp=(0,.030,.015),hr=(-5,0,0),sp=(5,0,0),ch=(4,0,0),n=(1,0,0),h=(5,0,0),j=(.40,),vo=(.50,),am=(.15,),tl=(2,3),tr=(.35,))),
- (FOGO,D2(hp=(0,-.055,.010),hr=(10,0,0),sp=(4,0,0),ch=(2,0,0),n=(2,0,0),am=(1,),mx=ALVO_,j=(1.40,),wu=(12,),ws=(0,),wp=(6,),wb=(0,),wc=(1,),dL=(0,0,0),vo=(.46,),aL=(8,-9,14),aR=(8,-9,14),eL=(4,0,4),eR=(4,0,4),gL=(10,0,0),gR=(10,0,0),fL=(-6,),fR=(-6,),tl=(6,-2),tr=(.5,))),
- (FOGO+7,D2(hp=(0,-.040,.012),hr=(9,0,0),sp=(5,0,0),ch=(4,0,0),j=(1.30,),wu=(20,),ws=(10,),wp=(4,),wb=(5,),vo=(.46,),tr=(.25,))),
- (FOGO+15,D2(hp=(0,-.015,.015),hr=(5,0,0),sp=(3,0,0),ch=(2,0,0),n=(0,0,0),am=(.8,),j=(.9,),wu=(-14,),ws=(-3,),wp=(10,),wb=(-3,),vo=(.42,),tr=(.05,),aL=(0,-3,3),aR=(0,-3,3),eL=(0,0,0),eR=(0,0,0),gL=(0,0,0),gR=(0,0,0),fL=(0,),fR=(0,),tl=(3,0))),
- (FOGO+25,D2(hp=(0,.005,.022),hr=(0,0,0),sp=(0,0,0),ch=(-2,0,0),n=(-2,0,0),am=(.45,),h=(-12,0,-3),j=(.6,),wu=(22,),ws=(6,),wp=(4,),wb=(3,),vo=(.27,))),
+ (28,D2(ws=(-42,),wb=(-14,),wc=(9,),wu=(-26,),wp=(-1,),dL=(8,-12,4),dR=(0,12,0),aL=CASULO['aL'],aR=CASULO['aR'],eL=CASULO['eL'],eR=CASULO['eR'])),   # uma asa fecha antes da outra
+ (36,D2(**CASULO,dR=(0,0,0),hr=(-2,0,0),sp=(5,0,0),ch=(5,0,0),n=(2,0,0),h=(8,0,0),j=(.25,),vo=(.38,),tl=(2,0))),
+ (48,D2(**CASULO,hr=(-2,0,0),sp=(5,0,0),ch=(5,0,0),n=(2,0,0),h=(8,0,0),j=(.30,),vo=(.53,),am=(0,),mx=(0,-2.3,.65))),
+ (61,D2(**CASULO,dR=(8,0,0),hp=(0,.030,.015),hr=(-5,0,0),sp=(5,0,0),ch=(4,0,0),n=(1,0,0),h=(5,0,0),j=(.40,),vo=(.57,),am=(.15,),tl=(2,3),tr=(.35,))),
+ (FOGO,D2(hp=(0,-.055,.010),hr=(10,0,0),sp=(4,0,0),ch=(2,0,0),n=(2,0,0),am=(1,),mx=ALVO_,j=(1.40,),wu=(12,),ws=(0,),wp=(6,),wb=(0,),wc=(1,),dL=(0,0,0),vo=(.53,),aL=(8,-9,14),aR=(8,-9,14),eL=(4,0,4),eR=(4,0,4),gL=(10,0,0),gR=(10,0,0),fL=(-6,),fR=(-6,),tl=(6,-2),tr=(.5,))),
+ (FOGO+7,D2(hp=(0,-.040,.012),hr=(9,0,0),sp=(5,0,0),ch=(4,0,0),j=(1.30,),wu=(20,),ws=(10,),wp=(4,),wb=(5,),vo=(.52,),tr=(.25,))),
+ (FOGO+15,D2(hp=(0,-.015,.015),hr=(5,0,0),sp=(3,0,0),ch=(2,0,0),n=(0,0,0),am=(.8,),j=(.9,),wu=(-14,),ws=(-3,),wp=(10,),wb=(-3,),vo=(.47,),tr=(.05,),aL=(0,-3,3),aR=(0,-3,3),eL=(0,0,0),eR=(0,0,0),gL=(0,0,0),gR=(0,0,0),fL=(0,),fR=(0,),tl=(3,0))),
+ (FOGO+25,D2(hp=(0,.005,.022),hr=(0,0,0),sp=(0,0,0),ch=(-2,0,0),n=(-2,0,0),am=(.45,),h=(-12,0,-3),j=(.6,),wu=(22,),ws=(6,),wp=(4,),wb=(3,),vo=(.30,))),
  (FOGO+35,D2(pL=(0,.018,0),pLr=(12,0),pR=(0,.012,0),pRr=(14,0),mm=(-7,),hp=(0,.008,.030),wu=(-10,),ws=(-2,),wp=(8,),wb=(-1,),vo=(.085,),am=(.2,))),
  (POUSO,D2(**CHAO_,hp=(0,.006,-.010),vo=(0,),wu=(10,),wp=(4,),am=(.1,),h=(-10,0,-4))),
  (POUSO+6,D2(hp=(0,.014,-.060),hr=(7,0,0),sp=(5,0,0),ch=(3,0,0),n=(0,0,0),am=(0,),h=(-4,0,-4),j=(.45,),wu=(-6,),ws=(1,),wp=(7,),aL=(-4,2,-3),aR=(-4,2,-3),fL=(5,),fR=(5,),tl=(-2,0))),
  (NA,'idle')])
-def ATK(t):   # duas voltas: arranca junto com o fechar das asas (velocidade cheia em 4 quadros) e freia quando ele para no ar
-    P=_atk(t);a,b=GIRO;r0,r1=4.,8.;w=720./(b-a-(r0+r1)/2);x=np.clip(t-a,0,b-a);L=b-a
-    g=w*x*x/(2*r0) if x<r0 else w*(x-r0/2) if x<L-r1 else 720.-w*(L-x)**2/(2*r1)
-    P['gi']=A([g]);return P
+def _giro():   # uma volta: a velocidade sobe e desce macia e uma mola leva o corpo atras dela, com um pouco de sobra no fim. devolve angulo e velocidade (0 a 1)
+    a,b=GIRO;n=8;T=np.arange(0,(NA+1)*n)/n;v=np.clip((T-a)/11,0,1)**1.3*np.clip((b-T)/15,0,1)**.8;v=v*v*(3-2*v);al=np.cumsum(v);al*=360/al[-1]
+    x=0.;w=0.;g=[]
+    for q in al:
+        for _ in range(2):w+=(15.*15.*(q-x)-2*.62*15.*w)/(30*n*2);x+=w/(30*n*2)
+        g.append(x)
+    k=np.clip((T-(FOGO-9))/8,0,1);k=k*k*(3-2*k);g=A(g)*(1-k)+360*k;w_=np.gradient(g)*n;return T,g,w_/w_.max()
+_GT,_GA,_GW=_giro();_gw=lambda t:float(np.interp(t,_GT,_GW))
+def ATK(t):
+    """giro solto: a cabeca olha antes, o peito vai junto, o quadril leva o corpo, as pernas e a cauda chegam depois; o corpo inclina e faz um arco pequeno no ar"""
+    P=_atk(t);g=float(np.interp(t,_GT,_GA));P['gi']=A([g]);c,cb,pe=_gw(t+3),_gw(t+5),_gw(t-3);so=_gw(t)
+    cb=max(cb,0)
+    P['h']=P['h']+[5*cb,-8*cb,24*cb];P['ch']=P['ch']+[-3*c,4*c,10*c];P['sp']=P['sp']+[-3*c,3*c,6*c]
+    P['ro']=P['ro']-13*so;P['rp']=P['rp']+[-13*_gw(t+7)+17*_gw(t-7)];a=np.radians(g);P['vd']=P['vd']+A([np.sin(a),.8*(np.cos(a)-1)])*.055*min(1,3*so)
+    for s_,q,z_ in(('L',1,.045),('R',-1,-.010)):   # pernas arrastadas pelo giro, uma mais dobrada que a outra
+        r=H['Toes.'+s_]-H['Hips'];ang=-20*pe;P['p'+s_]=P['p'+s_]+(E3((0,0,ang)).apply(r)-r)+A([0,.035,z_])*pe;P[f'p{s_}r']=P[f'p{s_}r']+[10*pe,ang]
+    return P
 HIT=D2(hp=(.010,.052,-.004),hr=(-7,3,5),sp=(-7,2,4),ch=(-8,3,6),n=(-6,2,3),h=(-42,6,12),j=(1.3,),wu=(20,),ws=(12,),wp=(4,),wb=(-2,),aL=(0,-12,10),aR=(0,-12,10),gL=(-12,0,0),gR=(-12,0,0),fL=(-8,),fR=(-8,),tl=(-2,6))
 DMG=curve([(0,'idle'),(3,HIT),(9,D2(hp=(.012,.068,-.026),hr=(-4,2,4),ch=(-4,2,4),n=(-2,0,1),h=(-20,-6,14),j=(.9,),wu=(0,),ws=(10,),wp=(9,),aL=(0,0,4),aR=(0,0,4))),
  (18,D2(hp=(.004,.026,-.028),hr=(4,0,0),sp=(3,0,0),ch=(2,0,0),n=(0,0,0),h=(-4,-2,0),j=(.5,),wu=(5,),ws=(5,),wb=(2,),aL=(-5,0,-3),aR=(-7,0,-2),gL=(4,0,0),gR=(4,0,0),fL=(5,),fR=(5,),tl=(0,-2))),(33,'idle')])
