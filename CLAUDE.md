@@ -72,3 +72,4 @@ Attack: 2 a 4 s, com efeito em todos os níveis, combinando com o monstro. Damag
 - Inseto Devorador de Homens / Man-Eater Bug (normal): aprovado em 2026-12-28. Scripts e notas em `ferramentas/inseto_devorador/`.
 - Mago Negro / Dark Magician (dramático): aprovado em 2026-12-28. Ataque: pose e esfera da carta Magia Negra (Rush Duel), escolhida pelo usuário; segue o alvo e implode. Scripts e notas em `ferramentas/mago_negro/`; sons em `ferramentas/sons/mago_negro.py`.
 - Red-Eyes (dramático): entregue, aguardando aprovação. O modelo veio sem esqueleto. Coreografia e efeitos próprios. Scripts e notas em `ferramentas/red_eyes/` (`LEIA.md`); sons em `ferramentas/sons/red_eyes.py`.
+- Quimera (normal): entregue, aguardando aprovação. Coreografia e efeitos próprios. Scripts e notas em `ferramentas/quimera/` (`LEIA.md`); sons em `ferramentas/sons/quimera.py`.
