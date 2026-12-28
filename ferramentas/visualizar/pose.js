@@ -1,0 +1,4 @@
+const{chromium}=require('playwright'),fs=require('fs'),http=require('http'),pa=require('path');
+const sv=http.createServer((q,r)=>fs.readFile(pa.join(__dirname,q.url),(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':q.url.endsWith('.js')?'text/javascript':q.url.endsWith('.html')?'text/html':'application/octet-stream'});r.end(d)})).listen(8125);
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage();p.on('pageerror',e=>console.log(e.message));p.on('console',e=>{if(e.text().startsWith('sem'))console.log(e.text())});await p.goto('http://localhost:8125/pose.html');await p.waitForFunction('window.ok');
+const J=JSON.parse(fs.readFileSync(process.argv[2]));const d=await p.evaluate(j=>go(j.k,j.list,j.cols),J);fs.writeFileSync(process.argv[3],Buffer.from(d.split(',')[1],'base64'));await b.close();sv.close()})()

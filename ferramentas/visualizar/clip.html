@@ -1,0 +1,10 @@
+<body style="margin:0"><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';import{GLTFLoader}from'three/addons/loaders/GLTFLoader.js';
+let r,s,g,C={},mx,cur,cam;
+window.init=async(k,W,H)=>{r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);document.body.appendChild(r.domElement);g=await new GLTFLoader().loadAsync('/m/'+k+'.glb');s=new T.Scene();s.background=new T.Color(0x2a3040);s.add(new T.HemisphereLight(0xffffff,0x667788,2.6));const l=new T.DirectionalLight(0xffffff,2.6);l.position.set(2,4,4);s.add(l);s.add(g.scene);g.scene.traverse(o=>o.frustumCulled=false);
+const p=new T.Mesh(new T.PlaneGeometry(.62,.9),new T.MeshBasicMaterial({color:0x7a5230}));p.rotation.x=-Math.PI/2;p.position.y=-.002;s.add(p);
+const gr=new T.Mesh(new T.PlaneGeometry(8,8),new T.MeshBasicMaterial({color:0x343c4e}));gr.rotation.x=-Math.PI/2;gr.position.y=-.004;s.add(gr);
+mx=new T.AnimationMixer(g.scene);g.animations.forEach(a=>C[a.name]=a);cam=new T.PerspectiveCamera(28,W/H,.01,50)};
+window.shot=(n,f,yaw,d,ty,up)=>{if(cur!==n){mx.stopAllAction();const a=mx.clipAction(C[n]);a.reset();a.setLoop(T.LoopOnce);a.clampWhenFinished=true;a.play();cur=n}mx.setTime(Math.min(f/30,C[n].duration-1e-4));const y=yaw*Math.PI/180;cam.position.set(Math.sin(y)*d,ty+up,Math.cos(y)*d);cam.lookAt(0,ty,0);r.render(s,cam)};
+window.sheet=(L,cols,W,H)=>{const cv=document.createElement('canvas');cv.width=W*cols;cv.height=H*Math.ceil(L.length/cols);const x=cv.getContext('2d');x.font='18px sans-serif';x.fillStyle='#fff';L.forEach((q,i)=>{shot(...q);const X=(i%cols)*W,Y=Math.floor(i/cols)*H;x.drawImage(r.domElement,X,Y);x.fillText(q[0]+' q'+q[1],X+6,Y+20)});return cv.toDataURL('image/jpeg',.88)};window.ok=1</script>
