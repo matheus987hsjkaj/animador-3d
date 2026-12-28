@@ -1,0 +1,4 @@
+cd /root/w
+G='{"cajado":["Staff"],"cabeca":["Head"],"tronco":["Hips","Spine","Chest","Neck"],"saia":["Skirt0a","Skirt0b","Skirt1a","Skirt1b","Skirt2a","Skirt2b","Skirt3a","Skirt3b","Skirt4a","Skirt4b","Skirt5a","Skirt5b","Skirt6a","Skirt6b","Skirt7a","Skirt7b"],"bracoL":["UpperArm.L"],"anteR":["Forearm.R","Hand.R"],"anteL":["Forearm.L"],"rabo":["Hair2","Hair3"],"bracoR":["UpperArm.R"],"pes":["Foot.L","Foot.R"]}'
+P='[["cajado","cabeca"],["cajado","tronco"],["cajado","saia"],["cajado","bracoL"],["cajado","anteR"],["cajado","anteL"],["cajado","pes"],["anteR","tronco"],["anteR","saia"],["anteR","cabeca"],["anteL","tronco"],["anteL","saia"],["rabo","tronco"],["rabo","bracoR"],["cabeca","tronco"]]'
+for c in Idle,Defense Defense_Idle,Damage Summon,Destroy Attack; do ~/venv/bin/python col.py ${1:-out/fe.blend} Magician_of_Faith "$G" "$P" $c 2>&1 | grep -E "^COL|Error" | sed 's/ ; /\n   /g' & done; wait
