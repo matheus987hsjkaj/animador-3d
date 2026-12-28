@@ -1,92 +1,71 @@
-// Leva o Attack ate um alvo escolhido no app (Three.js). Usa o arquivo <monstro>_alvo.json, feito pelo alvo.py.
-//
-//   const mira = new Mira(gltf.scene, await (await fetch('monstro_alvo.json')).json());
-//   mira.atacar(acaoAttack, monstroInimigo);        // toca o Attack no alvo (Object3D ou Vector3, no chao)
-//   mira.atualizar(mixer, dt);                      // a cada quadro, NO LUGAR de mixer.update(dt)
-//
-// Opcoes de atacar: { altura, girar }. altura: do chao ate o ponto do golpe, em unidades do mundo (padrao: a do arquivo).
-// girar:false se o app ja vira o monstro para o alvo. O alvo pode andar durante o ataque.
-import { Matrix4, Vector3, Quaternion } from 'three';
-
-const Y = new Vector3(0, 1, 0), limita = (v, a, b) => Math.min(b, Math.max(a, v)), suave = t => { t = limita(t, 0, 1); return t * t * (3 - 2 * t); };
-
-export class Mira {
-  constructor(modelo, dados) {
-    if (dados.versao !== 1) throw new Error('alvo: versao desconhecida ' + dados.versao);
-    this.modelo = modelo; this.d = dados; this.fixo = new Vector3(...dados.alvo); this.acao = null;
-    this.ossos = Object.entries(dados.efeitos).map(([nome, e]) => {
-      const osso = modelo.getObjectByName(nome) ?? modelo.getObjectByName(nome.replace(/\./g, ''));   // o Three.js tira o ponto dos nomes
-      if (!osso) throw new Error('alvo: falta o osso ' + nome);
-      return { osso, de: e.de && new Vector3(...e.de), ate: e.ate && new Vector3(...e.ate), p: new Vector3(), q: new Quaternion(), s: new Vector3() };
-    });
-  }
-
-  atacar(acao, alvo, { altura = null, girar = true } = {}) {
-    this.parar();
-    Object.assign(this, { acao, alvo, altura, girar, base: this.modelo.quaternion.clone() });
-    acao.reset().play();
-    return acao;
-  }
-
-  // solta o alvo e devolve o monstro ao giro de antes
-  parar() {
-    this.#restaura();
-    if (this.acao) this.modelo.quaternion.copy(this.base);
-    this.acao = null;
-  }
-
-  atualizar(mixer, dt) {
-    this.#restaura();   // o mixer so escreve o que mudou, entao o quadro anterior precisa voltar antes
-    mixer.update(dt);
-    if (!this.acao) return;
-    const t = this.acao.time;
-    if (!this.acao.isRunning() || t >= this.d.duracao) return this.parar();
-    const m = this.modelo;
-    m.quaternion.copy(this.base); m.updateWorldMatrix(true, false);
-    const chao = this.#local();
-    if (this.girar) {   // vira ate a metade do preparo e volta depois do ultimo efeito
-      const g = suave(t / (this.d.acerto * .6)) * (1 - suave((t - this.d.fim) / Math.max(this.d.duracao - this.d.fim, 1e-3)));
-      m.quaternion.multiply(new Quaternion().setFromAxisAngle(Y, Math.atan2(chao.x, chao.z) * g)); m.updateWorldMatrix(true, false);
-      chao.copy(this.#local());
+// Leva o ataque (ação "Attack") até o alvo escolhido, lendo a posição dele a cada quadro.
+// Uso: const a = createAlvo(modelo, META);  a.restore(); mixer.update(dt); a.apply(acao.time, alvoNoMundo);
+// alvoNoMundo é o ponto onde o golpe acerta (o meio do corpo do inimigo), não a base da carta.
+// Chame restore sempre, e apply somente durante Attack. O meta.json sai do alvo.py e vale com escala 1.
+// Mesmo formato do mago/entrega, com dois campos a mais e opcionais: feixes (raios que esticam da boca até o alvo) e chao (efeitos que ficam no chão).
+import * as THREE from 'three';
+export function createAlvo(model, meta, escala = 1) {
+  const get = n => { const o = model.getObjectByName(n) || model.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(n)); if (!o) throw new Error('osso ausente: ' + n); return o; };
+  const ALVO = new THREE.Vector3(...meta.target).multiplyScalar(escala);
+  const pesados = Object.keys(meta.weights).map(n => [get(n), meta.weights[n]]);
+  const topo = [];
+  model.traverse(o => { if (o.isBone && !o.parent.isBone) topo.push(o); });
+  const orientar = (meta.orient || []).map(get);
+  const origem = meta.origem ? new THREE.Vector3(...meta.origem).multiplyScalar(escala) : null;
+  const profundidade = o => { let n = 0; while (o.parent) { o = o.parent; n++; } return n; };
+  pesados.sort((a, b) => profundidade(a[0]) - profundidade(b[0]));
+  const feixes = Object.entries(meta.feixes || {}).map(([n, b]) => ({ o: get(n), de: new THREE.Vector3(...b.de).multiplyScalar(escala), ate: new THREE.Vector3(...b.ate).multiplyScalar(escala), pesoDe: b.pesoDe, pesoAte: b.pesoAte }));
+  const chao = new Set((meta.chao || []).map(get));
+  const salvos = new Map();
+  const guardar = o => { if (!salvos.has(o)) salvos.set(o, [o.position.clone(), o.quaternion.clone(), o.scale.clone()]); };
+  const amostra = (v, f) => { const i = Math.min(Math.floor(f), v.length - 1), j = Math.min(i + 1, v.length - 1); return v[i] + (v[j] - v[i]) * (f - i); };
+  const UP = new THREE.Vector3(0, 1, 0);
+  const qModelo = new THREE.Quaternion(), qPai = new THREE.Quaternion();
+  const girar = (o, qLocalModelo) => { // gira o osso por uma rotação expressa no referencial do modelo
+    model.getWorldQuaternion(qModelo); o.parent.getWorldQuaternion(qPai);
+    const mundo = qModelo.clone().multiply(qLocalModelo).multiply(qModelo.clone().invert());
+    o.quaternion.premultiply(qPai).premultiply(mundo).premultiply(qPai.clone().invert());
+  };
+  const posModelo = o => model.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
+  const pontaModelo = (o, v) => model.worldToLocal(o.localToWorld(v.clone()));
+  const colocar = (o, p) => { o.position.copy(o.parent.worldToLocal(model.localToWorld(p.clone()))); o.updateWorldMatrix(false, true); };
+  return {
+    restore() { salvos.forEach(([p, q, s], o) => { o.position.copy(p); o.quaternion.copy(q); o.scale.copy(s); }); salvos.clear(); },
+    apply(tempo, alvoMundo) {
+      model.updateMatrixWorld(true);
+      const t = model.worldToLocal(alvoMundo.clone());
+      const angulo = Math.atan2(t.x, t.z), distancia = Math.hypot(t.x, t.z);
+      if (!Number.isFinite(angulo) || !Number.isFinite(t.y)) return;
+      const f = THREE.MathUtils.clamp(tempo * meta.fps, 0, meta.yaw.length - 1);
+      const giro = new THREE.Quaternion().setFromAxisAngle(UP, angulo * amostra(meta.yaw, f));
+      const inteiro = new THREE.Quaternion().setFromAxisAngle(UP, angulo);
+      const ajuste = new THREE.Vector3(-ALVO.x, t.y - ALVO.y, distancia - ALVO.z);
+      const noChao = ajuste.clone().setY(0), ajusteDe = o => chao.has(o) ? noChao : ajuste;
+      // posição final de quem segue o alvo (calculada antes de girar o monstro)
+      const finais = pesados.map(([o]) => posModelo(o).add(ajusteDe(o)).applyQuaternion(inteiro));
+      const pontas = feixes.map(b => [b.de, b.ate].map(v => pontaModelo(b.o, v).add(ajusteDe(b.o)).applyQuaternion(inteiro)));
+      const antes = topo.map(o => [o, posModelo(o)]);
+      for (const [o, p] of antes) { guardar(o); colocar(o, p.applyQuaternion(giro)); girar(o, giro); o.updateWorldMatrix(false, true); }
+      model.updateMatrixWorld(true);
+      const destinos = pesados.map(([o, w], i) => [o, posModelo(o).lerp(finais[i], amostra(w, f))]);
+      const retas = feixes.map((b, i) => [pontaModelo(b.o, b.de).lerp(pontas[i][0], amostra(b.pesoDe, f)), pontaModelo(b.o, b.ate).lerp(pontas[i][1], amostra(b.pesoAte, f))]);
+      for (const [o, p] of destinos) { guardar(o); colocar(o, p); }
+      feixes.forEach((b, i) => { // liga as duas pontas: gira, estica no comprimento e encaixa o começo
+        const a0 = pontaModelo(b.o, b.de), v0 = pontaModelo(b.o, b.ate).sub(a0), v1 = retas[i][1].clone().sub(retas[i][0]), n0 = v0.length(), n1 = v1.length();
+        guardar(b.o);
+        if (n0 < 1e-5 || n1 < 1e-5) { colocar(b.o, posModelo(b.o).add(retas[i][0].clone().sub(a0))); return; }
+        girar(b.o, new THREE.Quaternion().setFromUnitVectors(v0.divideScalar(n0), v1.divideScalar(n1)));
+        const e = b.ate.clone().sub(b.de).toArray().map(Math.abs);
+        b.o.scale.setComponent(e.indexOf(Math.max(...e)), b.o.scale.getComponent(e.indexOf(Math.max(...e))) * n1 / n0);
+        b.o.updateWorldMatrix(false, true);
+        colocar(b.o, posModelo(b.o).add(retas[i][0].clone().sub(pontaModelo(b.o, b.de))));
+      });
+      if (origem) { // inclina as ondas para a altura/distância do alvo
+        const de = ALVO.clone().sub(origem).normalize().applyQuaternion(giro);
+        const para = new THREE.Vector3(0, t.y, distancia).sub(origem).normalize().applyQuaternion(giro);
+        const q = new THREE.Quaternion().setFromUnitVectors(de, para);
+        for (const o of orientar) { guardar(o); girar(o, q); o.updateWorldMatrix(false, true); }
+      }
     }
-    this.#leva(chao);
-  }
-
-  // base do alvo no espaco do monstro
-  #local() {
-    const v = this.alvo.isObject3D ? this.alvo.getWorldPosition(new Vector3()) : this.alvo.clone();
-    return this.modelo.worldToLocal(v);
-  }
-
-  #restaura() {
-    if (!this.mexido) return;
-    for (const o of this.ossos) { o.osso.position.copy(o.p); o.osso.quaternion.copy(o.q); o.osso.scale.copy(o.s); }
-    this.mexido = false;
-  }
-
-  #leva(chao) {
-    const { fixo: A, d: { boca_z: z0 } } = this, L = A.z - z0, perto = .3 * L;   // o trecho final anda inteiro com o alvo, para o estouro nao esticar
-    const h = this.altura === null ? A.y : this.altura / this.modelo.getWorldScale(new Vector3()).y;
-    const dz = Math.max(chao.z, z0 + .4 * L) - A.z, dx = chao.x - A.x;
-    const move = p => {
-      const w = limita((p.z - z0) / (L - perto), 0, 1), y = chao.y + (p.y < A.y ? p.y * h / A.y : p.y - A.y + h);
-      return p.set(p.x + w * dx, p.y + w * (y - p.y), p.z + w * dz);
-    };
-    // os efeitos sao filhos do Root, que em alguns monstros nasce virado: entra no espaco do modelo e volta
-    const pai = this.ossos[0].osso.parent; pai.updateWorldMatrix(true, false);
-    const ida = new Matrix4().copy(this.modelo.matrixWorld).invert().multiply(pai.matrixWorld), volta = ida.clone().invert();
-    const leva = v => move(v.applyMatrix4(ida)).applyMatrix4(volta);
-    for (const o of this.ossos) {
-      const b = o.osso; o.p.copy(b.position); o.q.copy(b.quaternion); o.s.copy(b.scale);
-      if (!o.de) { leva(b.position); continue; }
-      const pt = v => v.clone().multiply(o.s).applyQuaternion(o.q).add(o.p), a0 = pt(o.de), b0 = pt(o.ate), v0 = b0.clone().sub(a0), n0 = v0.length();
-      if (n0 < 1e-3) { leva(b.position); continue; }
-      const a1 = leva(a0.clone()), v1 = leva(b0).sub(a1), n1 = v1.length();
-      b.quaternion.premultiply(new Quaternion().setFromUnitVectors(v0.divideScalar(n0), v1.divideScalar(n1)));
-      const e = o.ate.clone().sub(o.de), k = Math.abs(e.x) > Math.abs(e.y) ? (Math.abs(e.x) > Math.abs(e.z) ? 'x' : 'z') : (Math.abs(e.y) > Math.abs(e.z) ? 'y' : 'z');
-      b.scale[k] *= n1 / n0;
-      b.position.copy(a1).sub(o.de.clone().multiply(b.scale).applyQuaternion(b.quaternion));
-    }
-    this.mexido = true;
-  }
+  };
 }

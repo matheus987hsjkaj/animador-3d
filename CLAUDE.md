@@ -27,11 +27,11 @@ Fazer tudo em uma passada só e perguntar só o que travar o trabalho.
 - Aprovado: vai para `Downloads\Modelos 3D\kaiba\rigados\GLB\animados` no PC do usuário. Sem acesso ao PC, dar um comando PowerShell que baixe do GitHub.
 
 ## Alvo do ataque
-Pedido do usuário em 2026-12-28: todo monstro novo sai com um arquivo para o app escolher o alvo do ataque. Os monstros prontos antes disso ficam como estão; o usuário cuida deles depois.
-- Gerar: `python3 ferramentas/alvo/alvo.py <monstro>.glb 0,0.42,2.3` cria `<monstro>_alvo.json` ao lado do .glb. O ponto é onde o ataque acerta dentro do .glb (Y para cima, frente em +Z). Tem que sair sem `FALHOU`.
-- No app (Three.js): `ferramentas/alvo/alvo.js`, igual para todos; o uso está no começo do arquivo. Ele vira o monstro e leva o efeito até o alvo.
-- Para funcionar, o Attack precisa: terminar em um ponto só, com impacto (nada de tiros paralelos que somem no ar); manter o `Root` parado; ter os efeitos em ossos `fx_*` filhos do `Root`.
-- Golpe corpo a corpo não vai até o alvo: o arquivo leva só os efeitos `fx_*`, e o corpo apenas vira.
+Pedido do usuário em 2026-12-28: todo monstro novo sai com um arquivo para o app escolher o alvo do ataque. Os prontos antes disso ficam como estão; o usuário cuida deles depois.
+- Formato, uso e exigências do .glb: `ferramentas/alvo/FORMATO.md`. É o mesmo padrão do `mago/entrega` do BlenderIA (`alvo.js` + `meta.json`); não criar outro.
+- Gerar: `python3 ferramentas/alvo/alvo.py <monstro>/<arquivo>.glb 0,0.42,2.3` cria `<monstro>/meta.json`. O ponto é onde o ataque acerta dentro do .glb. Corpo a corpo leva também `corpo=`. Tem que sair sem `FALHOU`.
+- Entregar o `meta.json` e o `alvo.js` junto com o .glb.
+- O Attack termina em um ponto só, com impacto: nada de tiros paralelos que somem no ar.
 
 ## Níveis
 | | Normal | Dramático | Super dramático |
