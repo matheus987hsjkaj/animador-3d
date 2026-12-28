@@ -1,12 +1,12 @@
-# energia verde da carta: brilho nas garras, rastro dos dois cortes, X de garras que voa ate o alvo, estouro com a marca, e o escudo padrao
+# energia roxa: brilho nas garras, rastro dos dois cortes, X de garras que voa ate o alvo, estouro com a marca, e o escudo padrao
 esc=escudo(SH,SHY)
-C0,C1=(.02,.72,.26),(.88,1.,.90)
+C0,C1=(.60,.02,.90),(1.,.84,1.)   # roxo, a pedido do usuario
 IG=tex('fx_brilho',BRILHO,C0,C1);IS=tex('fx_clarao',CLARAO,C0,C1);IO=tex('fx_onda',ONDA,C0,C1)
 u_=np.linspace(-1,1,32)[None];v_=np.linspace(0,1,128)[:,None]
 IR=tex('fx_rastro',(np.exp(-(u_/.30)**2)+.35*np.exp(-(u_/.65)**2))*np.clip((1-abs(u_))/.2,0,1)*np.clip(v_/.9,0,1)**.9,C0,C1)
 IC=tex('fx_corte',(.95*np.exp(-((u_-.66)/.17)**2)+.45*np.clip((u_+1)/1.66,0,1)**1.5)*np.clip((1-u_)/.12,0,1)*np.sin(pi*v_)**.6,C0,C1)
 MG,MC,MO,MR,MK=mat('fx_brilho',IG,st=1.2),mat('fx_clarao',IS,st=1.4),mat('fx_onda',IO,st=1.15),mat('fx_rastro',IR,st=1.5),mat('fx_corte',IC,st=1.6)
-MB=mat('fx_fagulha',None,(.35,1.,.50),2.2);P3=[(X_,Z_),(X_,Y_),(Y_,Z_)]
+MB=mat('fx_fagulha',None,(.80,.25,1.),2.4);P3=[(X_,Z_),(X_,Y_),(Y_,Z_)]
 ALVO=A([0,-2.30,.50]);PX=A([0,-.52,.50]);rng=np.random.default_rng(4)
 def ponta(Q,X,s,i,k=1.):b=f'Finger{i}.{s}';return X[b]+Q[b].apply((T[b]-H[b])*k)
 def palma(Q,X,s):b='Hand.'+s;return X[b]+Q[b].apply((T[b]-H[b])*1.25)
