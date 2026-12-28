@@ -15,4 +15,5 @@
 - **Attack novo (104 quadros):** painéis abrem (q6 a q14), canhões sobem e miram (q15 a q24), cano estica (q28), salvas no q42 e no q56, tudo recolhe e fecha (q67 a q95). O raio verde do olho saiu.
 - **Modelo:** painel recortado no vinco da textura, com dobradiça atrás; canhão tirado do `X_Head_Cannon.blend`, com 1.003 triângulos. Fechado, o painel fica no lugar original. Corpo com 30.258 triângulos; arquivo com 30.996.
 - **Medido:** `confere.py` com código 0 e nenhum cruzamento acima do limite; painel aberto sem tocar a lateral (`painel.py`).
-- **Pendências:** aprovação do ataque novo; teste no app e no Three.js.
+- **Aprovação:** o usuário respondeu "aprovado" em 2026-12-27, 23:16 (horário de São Paulo).
+- **Pendências:** teste no app e no Three.js.
