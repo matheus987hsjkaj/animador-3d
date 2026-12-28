@@ -54,7 +54,7 @@ for s,q in(('L',1),('R',-1)):
     leg=[1-t,t*(1-kn),t*kn*(1-an),t*an*(1-to),t*an*to];mis(lado,['Hips','Thigh.'+s,'Shin.'+s,'Foot.'+s,'Toes.'+s],leg)
 # bracos: divide pelo cotovelo e pelo punho
 for s,m in(('L',BL),('R',BR)):
-    a,b,c_=SH[s],EL[s],WR[s];n1=(b-a)/np.linalg.norm(b-a);n2=(c_-b)/np.linalg.norm(c_-b);nb=n1+n2;nb/=np.linalg.norm(nb);e=S(-.022,.022,(co-b)@nb);w=S(-.010,.010,(co-c_)@n2)*(e>.99);mis(m,['UpperArm.'+s,'Forearm.'+s,'Hand.'+s],[1-e,e*(1-w),e*w])
+    a,b,c_=SH[s],EL[s],WR[s];n1=(b-a)/np.linalg.norm(b-a);n2=(c_-b)/np.linalg.norm(c_-b);nb=n1+n2;nb/=np.linalg.norm(nb);e=S(-.036,.036,(co-b)@nb);w=S(-.010,.010,(co-c_)@n2)*(e>.99);mis(m,['UpperArm.'+s,'Forearm.'+s,'Hand.'+s],[1-e,e*(1-w),e*w])
 W[CAJ|GEMA]=0;W[CAJ|GEMA,ix['Cajado']]=1
 h=np.maximum(S(.775,.812,z),1-S(-.020,.004,y));mis(ROSTO,['Neck','Head'],[1-h,h]);W[CAPAC,ix['Head']]=1   # o rosto inteiro, com o queixo, fica rigido na cabeca; so a nuca mistura com o pescoco
 # cabelo: interpola entre mechas (angulo) e entre os 3 ossos (distancia da raiz)
