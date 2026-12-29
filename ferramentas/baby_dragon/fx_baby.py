@@ -60,7 +60,7 @@ def fx(clip,f,Q,X):
     if clip in('Damage','Destroy'):   # faiscas curtas da pancada
         for i in range(9):
             q=(f-1-i%2)/10
-            if 0<=q<1:v=nz(dirs[i]*A([1,.6,.8])+A([0,-.35,.35]));put(f'fx_brasa{i:02d}',A([0,-.20,.46])+v*(.05+.42*(1-(1-q)**2))+A([0,0,-.22*q*q]),swing(UP,v-A([0,0,.7*q])),(1-q)*1.2)
+            if 0<=q<1:v=nz(dirs[i]*A([1,.6,.8])+A([0,-.35,.35]));put(f'fx_brasa{i:02d}',A([0,-.20,.66])+v*(.05+.42*(1-(1-q)**2))+A([0,0,-.22*q*q]),swing(UP,v-A([0,0,.7*q])),(1-q)*1.2)
     if clip=='Attack':
         if f not in _mb:_mb.update({k:boca_de(clip,k) for k in range(fim+1)})
         g0,mb=_mb[f];tg=alvo(f);d=nz(tg-g0);c=env(f,14,FIRE-3,END-1,END+4);fl=1+.10*np.sin(f*2.3)+.07*np.sin(f*5.1);put('fx_brilho0',g0*.45+mb*.55,rot[f%7],c*(.12+.13*env(f,FIRE-8,FIRE,END,END+3))*fl)

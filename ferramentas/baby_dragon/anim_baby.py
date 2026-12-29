@@ -1,7 +1,8 @@
 # Baby Dragon: rig.blend -> 7 clipes + efeitos. uso: python anim_baby.py SAIDA [sem_glb] [sem_fx]
 import sys,os;sys.path.insert(0,'/root/w')
 import motor as m_;from motor import *
-OUT=sys.argv[1];SH='/root/w/escudo.glb';SHY=-.13
+OUT=sys.argv[1];SH='/root/w/escudo.glb';SHY=-.13;SHZ=.12   # escudo mais alto: ele voa
+
 sc,rg,o,H,T,PAR,BO=abre('baby/rig.blend','Baby_Dragon_Rig','Baby_Dragon')
 co=A([v.co for v in o.data.vertices]);nrm=A([v.normal for v in o.data.vertices]);gn=[g.name for g in o.vertex_groups];dm=A([gn[max(v.groups,key=lambda g:g.weight).group] for v in o.data.vertices])
 ln=lambda a,b:np.linalg.norm(H[a]-H[b]);NT=8
@@ -12,9 +13,10 @@ for s in 'LR':
     m=(dm=='Foot.'+s)|(dm=='Toes.'+s);k=m&(nrm[:,2]<-.75);n_=np.linalg.svd(co[k]-co[k].mean(0))[2][2];n_=n_*np.sign(n_[2]);F0[s]=swing(n_,[0,0,1]);p=H['Toes.'+s]+F0[s].apply(co[m]-H['Toes.'+s]);DZ[s]=-p[:,2].min();print('sola',s,'giro',round(np.degrees(F0[s].magnitude()),1),'sobe',round(DZ[s],3),'min',round(p[:,2].min()+DZ[s],3))
 # hp quadril; hr/sp/ch tronco; h cabeca (absoluta; negativo ergue); j boca (0 fechada, 1 como no modelo); am/mx mira a boca no ponto mx; bl barriga cheia
 # asa: wu sobe, ws leva para tras, wp inclina, wf fecha o leque, wc curva as pontas. braco: a=(para a frente, abre para cima, gira no eixo), e=cotovelo (dobradica), g=punho (dobra, lado)
-BASE=dict(hp=(0,0,-.020),hr=(2,0,0),sp=(0,0,0),ch=(-2,0,0),h=(4,0,0),j=(.75,),am=(0,),mx=(0,-2.2,.30),bl=(0,),wu=(-4,),ws=(0,),wp=(0,),wf=(4,),wc=(2,),dL=(0,0),dR=(0,0),
- aL=(4,-8,0),aR=(4,-8,0),eL=(24,),eR=(24,),gL=(4,0),gR=(4,0),
- pL=(0,0,0),pLr=(0,0,0),pR=(0,0,0),pRr=(0,0,0),kn=(0,),mm=(0,),tl=(0,0),tc=(0,0),tw=(0,)*(2*NT),tr=(0,),rz=(0,),ry=(0,))
+# vo: 1 voando (pernas penduradas no quadril), 0 pes na carta. fa: forca da batida de asas; wu/ws/wp dizem onde a asa esta no alto da batida
+BASE=dict(hp=(0,0,.200),hr=(15,0,0),sp=(4,0,0),ch=(2,0,0),vo=(1,),fa=(1,),h=(6,0,0),j=(.75,),am=(0,),mx=(0,-2.2,.30),bl=(0,),wu=(2,),ws=(19,),wp=(0,),wf=(-4,),wc=(0,),dL=(0,0),dR=(0,0),
+ aL=(-4,0,0),aR=(-4,0,0),eL=(24,),eR=(24,),gL=(4,0),gR=(4,0),
+ pL=(-.012,.030,.030),pLr=(14,0,0),pR=(.012,.045,.020),pRr=(18,0,0),kn=(0,),mm=(0,),tl=(0,0),tc=(0,0),tw=(0,)*(2*NT),tr=(0,),rz=(0,),ry=(0,))
 DV=json.load(open('desvio_baby.json')) if os.path.exists('desvio_baby.json') else {}
 curve=fcurva(BASE);err={}
 UA={s:nz(H['Forearm.'+s]-H['UpperArm.'+s]) for s in 'LR'};HG={s:nz(np.cross(UA[s],A([-.35*q,-.85,.45]))) for s,q in(('L',1),('R',-1))}   # eixo do cotovelo: dobra para a frente e para cima
@@ -35,7 +37,9 @@ def solve(P,t=0,N=1):
         w1,w2=f'Wing1.{s}',f'Wing2.{s}';dd=P['d'+s];wu,ws,wp,wf,wc=[P[k][0] for k in('wu','ws','wp','wf','wc')];wu+=dd[0];ws+=dd[1];X[w1]=pl(w1,'Chest')
         rel=rv([0,0,q],ws)*rv([0,-q,0],wu)*rv([1,0,0],wp);Q[w1]=Q['Chest']*sl(I,rel,.6);X[w2]=pl(w2,w1);Q[w2]=Q['Chest']*rel
         for d,k in(('A',1.),('B',.5),('C',0.)):S[f'Wing{d}1.{s}']=rv([0,q,0],wf*k)*rv([1,0,0],wc*.7);S[f'Wing{d}2.{s}']=rv([1,0,0],wc*1.3)*rv([0,0,q],wc*.5)
-        th,sn,ft,to=[k+'.'+s for k in('Thigh','Shin','Foot','Toes')];X[th]=pl(th,'Hips');r=P[f'p{s}r'];yaw=R0*E3((0,0,r[1]));Q[to]=yaw*E3((r[0],r[2],0))*F0[s];X[to]=X['Root']+R0.apply(H[to]+[0,0,DZ[s]]+P['p'+s]);Q[ft]=yaw*E3((P['mm'][0],0,0))*yaw.inv()*Q[to];an=X[to]+Q[ft].apply(H[ft]-H[to])
+        th,sn,ft,to=[k+'.'+s for k in('Thigh','Shin','Foot','Toes')];X[th]=pl(th,'Hips');r=P[f'p{s}r'];yaw=R0*E3((0,0,r[1]));Q[to]=yaw*E3((r[0],r[2],0))*F0[s];X[to]=X['Root']+R0.apply(H[to]+[0,0,DZ[s]]+P['p'+s]);vo=P['vo'][0]
+        if vo>1e-4:X[to]=X[to]*(1-vo)+vo*(X['Hips']+Q['Hips'].apply(H[to]-H['Hips']+P['p'+s]));Q[to]=sl(Q[to],Q['Hips']*E3((r[0],r[2],r[1])),vo)
+        Q[ft]=yaw*E3((P['mm'][0],0,0))*yaw.inv()*Q[to];an=X[to]+Q[ft].apply(H[ft]-H[to])
         a_,b_=ln(th,sn),ln(sn,ft);u0=nz(H[ft]-H[th]);r0=H[sn]-H[th];u=nz(an-X[th]);pole=(swing(u0,u)*sl(I,Q['Hips'],.4)*yaw).apply(r0-u0*(r0@u0))+A([q*P['kn'][0],0,0]);kn,an2,er=ik(X[th],an,a_,b_,pole);err[s]=max(err.get(s,0),abs(er))
         Q[th]=Q['Hips']*swing(H[sn]-H[th],Q['Hips'].inv().apply(kn-X[th]));X[sn]=kn;Q[sn]=Q[th]*swing(H[ft]-H[sn],Q[th].inv().apply(an2-kn));X[ft]=an2
         if er>1e-4:X[to]=an2+Q[ft].apply(H[to]-H[ft])
@@ -74,7 +78,7 @@ if __name__=='__main__':
                         k=i+1 if vis(i+1,b) else i-1 if vis(i-1,b) else None
                         if k is not None:S_[i][b]=(L[k][b][0],L[k][b][1],L[i][b][2])
             _fx[clip]=S_
-        r=dict(_fx[clip][f]);e=float(CL[clip][0](f)['bl'][0]);r['Belly']=(X['Belly'],Q['Belly'],(1+.75*e,1+1.*e,1+.6*e));return r
+        r=dict(_fx[clip][f]);p,q_,s_=r['fx_shield'];r['fx_shield']=(p+A([0,0,SHZ]),q_,s_);e=float(CL[clip][0](f)['bl'][0]);r['Belly']=(X['Belly'],Q['Belly'],(1+.75*e,1+1.*e,1+.6*e));return r
     for nm in ORDER:
         err.clear();[solve(CL[nm][0](f),f) for f in range(CL[nm][1]+1)];mn={}
         for f in range(0,CL[nm][1]+1,2):

@@ -49,21 +49,22 @@ def resmungo(c,q,n,a,d,t,g):c.por(q,som(n,a,d*t,t,lo=200,hi=4200,fi=.05,fo=.12),
 def asinha(c,q,g):c.por(q,ruido(.26,260,1900,[(0,0),(.3,1),(.55,.45),(1,0)]),.70*g,.2);c.por(q,som('dragonflap.wav',0,.75,2.1),.45*g,.1)
 def tum(c,q,g):c.por(q,som('stomp_01.ogg',tom=1.25),.85*g,.3);c.por(q,som('bang_03.ogg',tom=1.15,hi=1100),.35*g,.3)
 C={}
-# Summon: sobe encolhido e girando (0-40), assenta (46), pula com um grito (49-56), cai (61), bate as asas (67-73)
+# Summon: sobe encolhido e girando (0-40), toma impulso (46), dispara para cima com um grito (47-53) e bate as asas (47, 62, 77)
 c=C['Summon']=Clip(92)
 c.por(1,ruido(1.3,60,420,[(0,0),(.3,.8),(.85,1),(1,0)],9),.55,.2);c.por(6,som('sfx100v2_stones_01.ogg',tom=.9),.28,.3);c.por(22,som('sfx100v2_stones_02.ogg',tom=1.),.24,.3);resmungo(c,24,S5,.3,.45,1.7,.40)
-resmungo(c,40,'beast_growl_3.wav',.3,.22,1.9,.35);c.por(47,ruido(.30,500,3600,[(0,0),(.5,1),(1,0)]),.35,.2);asinha(c,48,1.1);grito(c,50,.75,1.25);asinha(c,55,.9);tum(c,60,1.0);asinha(c,65,.6);asinha(c,71,.6);resmungo(c,80,'beast_growl_2.wav',.1,.25,2.,.25)
+resmungo(c,40,'beast_growl_3.wav',.3,.22,1.9,.35);c.por(47,ruido(.30,500,3600,[(0,0),(.5,1),(1,0)]),.35,.2);asinha(c,47,1.2);grito(c,50,.75,1.25);asinha(c,62.3,.85);asinha(c,77.6,.7);resmungo(c,80,'beast_growl_2.wav',.1,.25,2.,.25)
+# asas do Attack: uma batida a cada 18 quadros, como na animacao
 # Attack: bufa (6-10), puxa o ar (14-35), sopro de fogo (36-66), foguinhos apagam (66-80), soluco de fumaca (75)
 c=C['Attack']=Clip(90)
-c.por(5,ruido(.18,900,5200,[(0,0),(.3,1),(1,0)]),.28,.2);c.por(9,ruido(.18,900,5200,[(0,0),(.3,1),(1,0)]),.24,.2);resmungo(c,3,SN,4.8,.35,1.7,.35);asinha(c,16,.7);c.por(13,ruido(.76,500,4200,[(0,0),(.55,.5),(.95,1),(1,0)]),.50,.25);c.por(20,tom(.52,240,640,[(0,0),(.7,.6),(1,0)],(1,.5,.3),.01),.20,.3)
-grito(c,35.5,.55,.95,.92);c.por(36,som('cannon_02.ogg',tom=1.15),.55,.4);c.por(36,fogo(1.12,[(0,.2),(.05,1),(.4,.85),(.85,1),(.95,.7),(1,0)],60,130,6000),1.10,.3);c.por(36,ruido(1.05,60,260,[(0,0),(.06,1),(.9,.9),(1,0)],9),.35);c.por(45,som('bang_03.ogg',tom=.95),.60,.5);asinha(c,45,.4);asinha(c,54,.4);c.por(65,fogo(.50,[(0,.7),(.4,.4),(1,0)],70,200,6000),.45,.3)
+c.por(5,ruido(.18,900,5200,[(0,0),(.3,1),(1,0)]),.28,.2);c.por(9,ruido(.18,900,5200,[(0,0),(.3,1),(1,0)]),.24,.2);resmungo(c,3,SN,4.8,.35,1.7,.35);asinha(c,1,.45);asinha(c,19,.7);c.por(13,ruido(.76,500,4200,[(0,0),(.55,.5),(.95,1),(1,0)]),.50,.25);c.por(20,tom(.52,240,640,[(0,0),(.7,.6),(1,0)],(1,.5,.3),.01),.20,.3)
+grito(c,35.5,.55,.95,.92);c.por(36,som('cannon_02.ogg',tom=1.15),.55,.4);c.por(36,fogo(1.12,[(0,.2),(.05,1),(.4,.85),(.85,1),(.95,.7),(1,0)],60,130,6000),1.10,.3);c.por(36,ruido(1.05,60,260,[(0,0),(.06,1),(.9,.9),(1,0)],9),.35);c.por(45,som('bang_03.ogg',tom=.95),.60,.5);asinha(c,37,.4);asinha(c,55,.5);asinha(c,73,.5);c.por(65,fogo(.50,[(0,.7),(.4,.4),(1,0)],70,200,6000),.45,.3)
 c.por(75,tom(.13,300,620,[(0,0),(.2,1),(.7,.8),(1,0)],(1,.7,.45,.25),.0),.80,.3);c.por(75,ruido(.30,700,4200,[(0,1),(.3,.6),(1,0)]),.35,.3)
 # Defense: resmungo, asas e punhos fecham, escudo padrao
-c=C['Defense']=Clip(30);resmungo(c,3,SN,0,.28,1.7,.45);asinha(c,7,.9);escudo(c,11)
-# Damage: pancada, ganido e passo para tras
-c=C['Damage']=Clip(36);c.por(0,som('bang_03.ogg',tom=1.1,fi=.002),.90,.3);c.por(0,som('metal_hit_03.ogg',tom=1.1,fi=.002),.16,.2);grito(c,1.5,.42,.95,1.12);asinha(c,3,.5);tum(c,6,.35);resmungo(c,20,'beast_growl_3.wav',.3,.20,1.9,.28)
+c=C['Defense']=Clip(30);resmungo(c,3,SN,0,.28,1.7,.45);asinha(c,1,.6);asinha(c,16,.6);escudo(c,11)
+# Damage: pancada, ganido e asas correndo para se segurar no ar
+c=C['Damage']=Clip(36);c.por(0,som('bang_03.ogg',tom=1.1,fi=.002),.90,.3);c.por(0,som('metal_hit_03.ogg',tom=1.1,fi=.002),.16,.2);grito(c,1.5,.42,.95,1.12);asinha(c,2,.5);asinha(c,13,.75);asinha(c,25,.6);resmungo(c,20,'beast_growl_3.wav',.3,.20,1.9,.28)
 # Destroy: golpe, ganido, cambaleia, ultimo grito (27), cai sentado (37), resmunga tonto (46) e afunda (60-96)
-c=C['Destroy']=Clip(96);c.por(0,som('bang_03.ogg',tom=.95,fi=.002),1.,.4);c.por(0,som('metal_hit_03.ogg',tom=1.,fi=.002),.18,.2);grito(c,2,.45,.80,1.06);tum(c,6,.35);tum(c,19,.30);grito(c,27,.45,.60,.92);tum(c,37,1.15);c.por(38,som('sfx100v2_stones_01.ogg',tom=.9),.22,.3);asinha(c,40,.45)
+c=C['Destroy']=Clip(96);c.por(0,som('bang_03.ogg',tom=.95,fi=.002),1.,.4);c.por(0,som('metal_hit_03.ogg',tom=1.,fi=.002),.18,.2);grito(c,2,.45,.80,1.06);asinha(c,2,.5);asinha(c,13,.75);asinha(c,25,.55);grito(c,27,.45,.60,.92);tum(c,38,1.15);c.por(38,som('sfx100v2_stones_01.ogg',tom=.9),.22,.3);asinha(c,40,.45)
 c.por(46,som('beast_growl_2.wav',0,1.3,1.55,lo=180,fo=.5),.50,.4);c.por(60,ruido(1.10,60,420,[(0,0),(.25,1),(.75,.8),(1,0)],8),.55,.2);c.por(64,som('sfx100v2_stones_01.ogg',tom=.75),.26,.3);c.por(78,som('sfx100v2_stones_02.ogg',tom=.75),.22,.3)
 # nivel relativo entre os clipes  e picos iguais em todo celular
 EQ=dict(Destroy=2.3,Summon=2.2,Attack=1.6,Defense=1.,Damage=1.)

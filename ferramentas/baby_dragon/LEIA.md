@@ -10,3 +10,5 @@
 - O cotovelo é dobradiça: `eL`/`eR` só dobram para a frente e para cima.
 - `Belly` é filho de `Root` e segue a coluna; ele muda de escala para o dragão respirar e encher a barriga.
 - O modelo vem na ponta dos pés; a sola é girada cerca de 21° para ficar reta no chão.
+- Ele voa em todos os clipes (`vo=1`: pernas penduradas no quadril) e só cai no `Destroy` (`vo=0`, sentado na carta).
+- `voa()` em `clipes_baby.py` soma a batida das asas; `fa` é a força e `wu`/`ws` dizem onde a asa está no alto da batida. No começo de cada ciclo tudo vale zero, e por isso os clipes emendam.
