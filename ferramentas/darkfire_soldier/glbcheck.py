@@ -11,10 +11,10 @@ for m in g['meshes']:
     print(m['name'],sum(A[p['indices']]['count']//3 for p in m['primitives']),end=' | ')
 print()
 for a in g['animations']:
-    ch={(N[c['target']['node']]['name'],c['target']['path']):a['samplers'][c['sampler']] for c in a['channels']};falta=[(N[j]['name'],p) for j in J for p in('translation','rotation','scale') if (N[j]['name'],p) not in ch]
+    ch={(N[c['target']['node']]['name'],c['target']['path']):a['samplers'][c['sampler']] for c in a['channels']};falta=[(N[j]['name'],p) for j in J for p in('translation','rotation','scale') if (N[j]['name'],p) not in ch and not (N[j]['name'].startswith('fx_vivo') and p!='scale')]
     ruim=[]
     for (k,p),s in ch.items():
-        if k.startswith('fx_') and p=='scale':
+        if k.startswith('fx_') and not k.startswith(('fx_vivo','fx_emi')) and p=='scale':
             v=ac(s['output']);lim=.0011 if k=='fx_shield' else .00011
             if k=='fx_shield' and a['name'].startswith('Defense'):continue
             if abs(v[0]).max()>lim or abs(v[-1]).max()>lim:ruim.append(k)

@@ -3,7 +3,7 @@ import sys,os;sys.path[:0]=['/root/w/s','/root/w']
 from motor import *
 PASTA=os.path.dirname(os.path.abspath(sys.argv[0])) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])),'clipes_dfs.py')) else '/root/w/s'
 OUT=sys.argv[1];SH='/root/w/escudo.glb';SHY=float(os.environ.get('SHY','-.13'))
-sc,rg,o,H,T,PAR,BO=abre('/root/w/dfs/rig.blend','Darkfire_Soldier_Rig','Darkfire_Soldier')
+sc,rg,o,H,T,PAR,BO=abre('/root/w/dfs/rigf.blend','Darkfire_Soldier_Rig','Darkfire_Soldier')
 co=A([v.co for v in o.data.vertices]);gn=[g.name for g in o.vertex_groups];dm=A([gn[max(v.groups,key=lambda g:g.weight).group] for v in o.data.vertices])
 ln=lambda a,b:np.linalg.norm(H[a]-H[b])
 def quad3(a,b):a=nz(a);b=nz(A(b,float)-a*(A(b,float)@a));return np.stack([a,b,cruz3(a,b)],1)
@@ -20,8 +20,8 @@ def _jr(s):   # joelho na posicao do modelo: o desenho da perna parada nao muda
     a,b,c=H['Thigh.'+s],H['Shin.'+s],H['Foot.'+s];u=nz(c-a);p=nz(cruz3(u,PLJ[s]));return quad3(b-a,p).T,quad3(c-b,p).T
 QT0,QS0=({s:_jr(s)[i] for s in 'LR'} for i in(0,1))
 BOL={s:H['Toes.'+s]*[1,1,0] for s in 'LR'}
-FLM=[b for b in BO if b.startswith('Flame')];SWF=['SwFire1','SwFire2','SwFire3'];CAB={k:[f'{k}{i}' for i in range(1,4 if k[0]=='H' else 3)] for k in('HairC','HairL','HairR','LockL','LockR')};DED=['Index','Middle','Ring','Pinky']
-# hp quadril; hr/sp/ch tronco; hd cabeca (mundo); f* pes (f*r: calcanhar sobe, gira); wL/wR pulsos (espaco do peito); e* polo do cotovelo; sd/se cabo e fio da espada (mundo); tR giro da palma, gR mao direita, fg dedos fecham; fo fogo da espada: angulo contra a lamina, balanco extra
+CAB={k:[f'{k}{i}' for i in range(1,4 if k[0]=='H' else 3)] for k in('HairC','HairL','HairR','LockL','LockR')};DED=['Index','Middle','Ring','Pinky']
+# hp quadril; hr/sp/ch tronco; hd cabeca (mundo); f* pes (f*r: calcanhar sobe, gira); wL/wR pulsos (espaco do peito); e* polo do cotovelo; sd/se cabo e fio da espada (mundo); tR giro da palma, gR mao direita, fg dedos fecham
 BASE=dict(hp=(0,0,0),hr=(0,0,0),sp=(0,0,0),ch=(0,0,0),hd=(0,0,0),fL=(0,0,0),fLr=(0,0),fR=(0,0,0),fRr=(0,0),wL=tuple(H['Hand.L']),eL=(.75,.55,-.35),wR=tuple(H['Hand.R']),eR=(-.75,.55,-.35),sd=tuple(D0),se=tuple(N0),gR=(0,0,0),tR=(0,),fg=(0,),shr=(0,0),rz=(0,),jo=(0,0),fo=(14,),wv=(1,),rj=(0,0,0,0),uj=(0,))   # rj: junta do punho da espada (giro e dobra em graus); uj=1 usa rj no lugar de sd/se
 JT_=[0.]*4;err={};GMAX=np.radians(80);PMAX=np.radians(48);PADF,PADD=.90,.026
 PM_=[A([.208,.086,.549])-H['Hand.L'],A([.222,.050,.520])-H['Hand.L']]
@@ -65,12 +65,7 @@ def solve(P,t=0,N=1):
         ank=root+f+gp+Qf.apply(H[ft]-bl);j=P['jo'][0 if s=='L' else 1];po=E3((0,0,j)).apply(sl(yaw,Q['Hips'],.4).apply(PLJ[s]))
         kn,an,er=ik(X[t_],ank,ln(t_,sn),ln(sn,ft),po);nota('p'+s,er);u=nz(an-X[t_]);pw=cruz3(u,nz(kn-X[t_]-u*((kn-X[t_])@u)));Q[t_]=R.from_matrix(quad3(kn-X[t_],pw)@QT0[s]);X[sn]=kn;Q[sn]=R.from_matrix(quad3(an-kn,pw)@QS0[s]);X[ft]=an;Q[ft]=Qf
         X[to]=pl(to,ft);Q[to]=yaw*E3((min(fr[0],0) if fr[0]<=0 else max(0,fr[0]-55)+min(fr[0],55)*min(1,max(f[2],0)/.05)*.45,0,0))
-    # fogo: cada lingua treme com fase propria; voltas inteiras por clipe, para o clipe fechar
-    w=P['wv'][0];cy=max(1,round(N/26))
-    for i,b in enumerate(FLM):
-        k=cy+(i*7%3)-1;k=max(k,1);p=i*2.399;S[b]=E3((8*w*(sin(k*tt+p)),9*w*(sin((k+1)*tt+p*1.7)),0))
-    a=P['fo'][0];ax_=PL_AX
-    for i,b in enumerate(SWF):S[b]=R.from_rotvec(ax_*np.radians(a*(.75,.30,.15)[i]+(2.,4.5,7.)[i]*w*sin(cy*tt-i*.95)))*R.from_rotvec(N0*np.radians((1.5,3.5,6.)[i]*w*sin((cy+1)*tt-i*1.1+.8)))
+    w=P['wv'][0]
     # cabelo: um pouco de peso para baixo e uma brisa lenta com atraso da raiz para a ponta
     c2=max(1,round(N/60));gv=lambda b,p,k:sl(I,swing(nz(T[b]-H[b]),Q[p].inv().apply(T[b]-H[b])),k)
     for j,(k,L) in enumerate(CAB.items()):
@@ -78,9 +73,6 @@ def solve(P,t=0,N=1):
             g=.8*w*(1.6+1.5*i);S[b]=E3((g*.7*sin(c2*tt-i*.75-j*.5),0,0))*E3((0,g*sin(c2*tt-i*.75-j*.4+.6),0))
             if i==0:S[b]=gv(b,'Head',.35)*S[b]
     return Q,X,S
-# eixo que encosta a chama na lamina: perpendicular ao fio e ao cabo, no sentido que leva a ponta da chama para o plano da lamina
-_f=co[np.isin(dm,SWF)];_p=_f[_f[:,2].argmin()]-H['SwFire1'];_n=nz(PL);_n=_n if (LAM.mean(0)-_f.mean(0))@_n>0 else -_n;PL_AX=nz(cruz3(_p,_n))
-print('espada: cabo',D0.round(3),'fio',N0.round(3),'normal',_n.round(3),'ponta',PONTA.round(3),'pomo',POMO.round(3),'chama longe do plano',round(float((LAM.mean(0)-_f.mean(0))@_n),3))
 def alcanca(P):   # troca a meta da lamina pela que o punho alcanca nessa pose
     c=pz(P);Q,_,_=solve(c);return {**P,'sd':tuple(Q['Sword'].apply(D0)),'se':tuple(Q['Sword'].apply(N0))}
 def curve(keys):   # entre as chaves a espada segue a junta do punho, e nao o mundo: o cabo nunca cruza o braco no caminho
@@ -95,7 +87,6 @@ def curve(keys):   # entre as chaves a espada segue a junta do punho, e nao o mu
 SEC=[]
 for k,L in CAB.items():
     for i,b in enumerate(L):SEC.append((b,'Head' if i==0 else L[i-1],14-2.2*i,.50-.05*i,(.07 if k[0]=='H' else .05)+.045*i,(9 if k[0]=='H' else 7)+7*i))
-SEC+=[(b,'Sword' if i==0 else SWF[i-1],19-3*i,.55,.05+.03*i,7+9*i) for i,b in enumerate(SWF)]+[(b,PAR[b],17,.42,.13,26) for b in FLM]
 def arruma(Q,X):   # cabelo: as mechas de tras ficam fora das costas e das ombreiras, as da frente fora do peito
     qi=Q['Chest'].inv();ax=Q['Chest'].apply([1.,0,0])
     for k,L in CAB.items():
@@ -128,4 +119,4 @@ if __name__=='__main__':
                 if k<mn.get(g,(9,0))[0]:mn[g]=(round(float(k),3),f)
         p_=A(pi_);print(nm,CL[nm][1],{k:round(float(v),3) for k,v in err.items() if v>.002},'giro/punho/desvio max',p_.max(0).tolist(),'q',p_.argmax(0).tolist(),'alturas min',{k:v for k,v in mn.items() if v[0]<-.004})
     grava(CL,ORDER,quadro,fx,OUT)
-    if len(sys.argv)<3:exporta(OUT)
+    if len(sys.argv)<3:exporta(OUT);import enxuga;enxuga.enxuga(OUT+'.glb')

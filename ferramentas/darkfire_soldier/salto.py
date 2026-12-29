@@ -6,7 +6,7 @@ for a in g['animations']:
     D={}
     for c in a['channels']:
         nm=N[c['target']['node']]['name']
-        if nm.startswith('fx_') and c['target']['path']!='rotation':D.setdefault(nm,{})[c['target']['path']]=(ac(a['samplers'][c['sampler']]['input'])[:,0],ac(a['samplers'][c['sampler']]['output']))
+        if nm.startswith('fx_') and not nm.startswith('fx_vivo') and c['target']['path']!='rotation':D.setdefault(nm,{})[c['target']['path']]=(ac(a['samplers'][c['sampler']]['input'])[:,0],ac(a['samplers'][c['sampler']]['output']))
     T=np.arange(round(max(ac(s['input'])[-1,0] for s in a['samplers'])*30)+1)/30;r=[]
     for nm,d in D.items():
         S=np.stack([np.interp(T,d['scale'][0],d['scale'][1][:,i]) for i in range(3)],1).max(1);P=np.stack([np.interp(T,d['translation'][0],d['translation'][1][:,i]) for i in range(3)],1);v=S>.0011;m=v[1:]!=v[:-1]
